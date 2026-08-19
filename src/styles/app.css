@@ -1,0 +1,570 @@
+/* ==========================================================================
+   Layout: header, profile, tabs, bento grid, cards
+   ========================================================================== */
+
+.shell {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+/* --- Header --------------------------------------------------------------- */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: saturate(180%) blur(12px);
+  /* Hairline only once content has scrolled beneath it, so the header lifts
+     off the page instead of always looking boxed in. */
+  box-shadow: 0 1px 0 rgba(20, 20, 30, 0);
+  transition: box-shadow 260ms var(--ease);
+}
+
+.header--scrolled {
+  box-shadow:
+    0 1px 0 var(--hairline),
+    0 6px 20px -18px rgba(20, 20, 30, 0.5);
+}
+
+.header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 56px;
+}
+
+.header__mark {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink);
+}
+
+.header__mark svg {
+  height: 20px;
+  width: auto;
+}
+
+.header__contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-micro);
+  color: var(--muted);
+  transition: color 180ms var(--ease);
+}
+
+.header__contact:hover {
+  color: var(--ink);
+}
+
+.header__contact--copied {
+  color: #2f7d52;
+  font-weight: 600;
+}
+
+.header__contact--failed {
+  color: #b4453c;
+  font-weight: 600;
+}
+
+.header__contact-icon {
+  display: inline-flex;
+  transition: transform 240ms var(--ease);
+}
+
+.header__contact:hover .header__contact-icon {
+  transform: translateY(-1px) scale(1.08);
+}
+
+.header__contact:active {
+  transform: scale(0.97);
+}
+
+/* --- Profile -------------------------------------------------------------- */
+.profile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding-block: 52px 34px;
+}
+
+.profile__avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: none;
+  box-shadow: 0 0 0 1px rgba(20, 20, 30, 0.08);
+}
+
+.profile__name {
+  font-size: var(--fs-title-lg);
+  font-weight: 700;
+  letter-spacing: -0.018em;
+  line-height: 1.2;
+}
+
+.profile__lines {
+  margin-top: 6px;
+  font-size: var(--fs-body-lg);
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.profile__location {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 9px;
+  font-size: var(--fs-micro);
+  color: var(--muted);
+}
+
+/* --- Filter tabs ---------------------------------------------------------- */
+.tabs {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 34px;
+}
+
+.tabs__list {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  /* Phones scroll the row rather than wrapping it into a ragged block. */
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+  padding: 3px;
+}
+
+.tabs__list::-webkit-scrollbar {
+  display: none;
+}
+
+/* The selected pill is one element that slides, rather than a background
+   toggling off one tab and on to another. */
+.tabs__pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: var(--pill-w);
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  transform: translateX(var(--pill-x));
+  transition:
+    transform 380ms var(--ease),
+    width 380ms var(--ease);
+  pointer-events: none;
+}
+
+.tabs__tab {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  padding: 7px 13px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  transition:
+    color 180ms var(--ease),
+    background-color 180ms var(--ease);
+}
+
+.tabs__tab:hover {
+  color: var(--ink);
+  background: #f3f3f5;
+}
+
+.tabs__tab[aria-selected="true"] {
+  color: #fff;
+}
+
+.tabs__tab:active {
+  transform: scale(0.97);
+}
+
+/* Hovering an unselected tab must not paint over the sliding pill. */
+.tabs__tab[aria-selected="true"]:hover {
+  background: transparent;
+}
+
+/* --- Bento grid ----------------------------------------------------------- */
+.bento {
+  display: grid;
+  /* minmax(0, …) not 1fr: a bare `1fr` is `minmax(auto, 1fr)`, so a card with
+     long unbreakable content inflates its track and starves the others — that
+     produced 9px columns next to 143px ones on phones. */
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  /* minmax(…, auto): the fixed track sets the collage rhythm, but a row may
+     still grow if its content needs the space. Without the auto maximum,
+     narrower columns reflow text taller than the track and the card — which
+     clips via overflow:hidden — silently swallows the last line. */
+  grid-auto-rows: minmax(104px, auto);
+  gap: var(--gap);
+}
+
+/* Projects read as separate collages, so give them more air than the
+   inter-card gap provides. */
+.bento + .bento {
+  margin-top: 30px;
+}
+
+/* Cross-fade between panels: React tears the old subtree down the moment the
+   tab changes, so the outgoing content is faded first (see App.jsx). */
+.bento--swapping {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 170ms var(--ease),
+    transform 170ms var(--ease);
+}
+
+/* --- Card shell ----------------------------------------------------------- */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--pad-card);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  overflow: hidden;
+  transition:
+    transform var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+/* Only plain white cards need a hairline; coloured ones read on their own. */
+.card--outlined {
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+/* Every card lifts a little on hover. Kept small — on a dense bento a big
+   lift turns cursor movement into a wave. */
+.card--lift {
+  transition:
+    transform 320ms var(--ease),
+    box-shadow 320ms var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card--lift:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+/* Artwork drifts against the pointer; --px/--py are written by useParallax. */
+.card--parallax .card__body > * {
+  transition: transform 380ms var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card--parallax:hover .card__body > * {
+    transform: translate3d(
+      calc(var(--px, 0) * 9px),
+      calc(var(--py, 0) * 9px),
+      0
+    );
+    /* Follow the pointer promptly while hovering; the longer transition above
+       is what makes the return to centre glide. */
+    transition: transform 120ms linear;
+  }
+}
+
+/* Flush cards keep their padding so the caption still has a margin; the
+   artwork is lifted out of flow and painted behind it (see cards.css). */
+
+/* Flex column, so a card's artwork can take the leftover space with `flex:1`
+   rather than `height:100%` — the latter ignores sibling links/captions and
+   pushes the content past the card, which then clips it. */
+.card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.card__title {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.22;
+}
+
+.card__text {
+  font-size: var(--fs-body);
+  line-height: 1.5;
+}
+
+/* Caption sits at the bottom edge of the card, small and grey. */
+.card__caption {
+  margin-top: auto;
+  padding-top: 12px;
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.card--onDark .card__caption {
+  color: rgba(255, 255, 255, 0.62);
+}
+
+/* --- Inline link with arrow ----------------------------------------------- */
+.arrow-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: var(--fs-caption);
+  color: inherit;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 1px;
+  transition: opacity 180ms var(--ease);
+}
+
+.arrow-link:hover {
+  opacity: 0.62;
+}
+
+.arrow-link__glyph {
+  transition: transform 260ms var(--ease);
+}
+
+.arrow-link:hover .arrow-link__glyph {
+  transform: translate(2px, -2px);
+}
+
+/* --- Pills ---------------------------------------------------------------- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  background: #fff;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* --- Reveal on scroll ----------------------------------------------------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 620ms var(--ease),
+    transform 620ms var(--ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal--in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- Empty state ---------------------------------------------------------- */
+.empty {
+  grid-column: 1 / -1;
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  padding: 64px 20px;
+  border-radius: var(--r-card);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  text-align: center;
+}
+
+.empty__title {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.empty__text {
+  font-size: var(--fs-body);
+  color: var(--muted);
+  max-width: 32ch;
+}
+
+/* --- Footer --------------------------------------------------------------- */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 60;
+  padding: 10px 16px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: #fff;
+  font-size: var(--fs-micro);
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  left: 20px;
+}
+
+.toTop {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  opacity: 0;
+  transform: translateY(12px) scale(0.9);
+  pointer-events: none;
+  box-shadow: var(--shadow-lift);
+  transition:
+    opacity 300ms var(--ease),
+    transform 300ms var(--ease);
+}
+
+.toTop--in {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.toTop:hover {
+  transform: translateY(-2px);
+}
+
+.toTop:active {
+  transform: scale(0.94);
+}
+
+.toTop__glyph {
+  display: inline-flex;
+  /* The icon is an up-right arrow; rotate it to point straight up. */
+  transform: rotate(-45deg);
+  transition: transform 260ms var(--ease);
+}
+
+.toTop:hover .toTop__glyph {
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+
+.footer {
+  padding-block: 46px 60px;
+  text-align: center;
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}
+
+.footer__links {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.footer__links a {
+  transition: color 180ms var(--ease);
+}
+
+.footer__links a:hover {
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   Responsive
+   The bento collapses in stages: 12 → 8 → 4 → 2 columns. Card spans are
+   declared in 12ths and remapped per breakpoint by `--span-*` fallbacks.
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .bento {
+    grid-auto-rows: minmax(92px, auto);
+  }
+}
+
+@media (max-width: 900px) {
+  .bento {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-auto-rows: minmax(88px, auto);
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --gap: 10px;
+    --pad-card: 14px;
+  }
+
+  .profile {
+    flex-direction: column;
+    text-align: center;
+    gap: 14px;
+    padding-block: 34px 24px;
+  }
+
+  .profile__location {
+    justify-content: center;
+  }
+
+  .tabs {
+    /* Bleed the scroller to the screen edges so it reads as swipeable. */
+    margin-inline: -20px;
+    padding-inline: 20px;
+    justify-content: flex-start;
+  }
+
+  /* No extra inline padding here: `.tabs` already carries the 20px gutter, and
+     doubling it cost 40px — enough to push four tabs into a scroller that only
+     had 36px to scroll, which reads as "there must be more tabs" when there
+     aren't. Add a sixth section and it scrolls again, as intended. */
+
+  /* Phones get a proper stacked layout, not a shrunken collage: two columns,
+     with text-bearing cards taking the full width. Fixed row tracks are
+     dropped so every card sizes to its own content. */
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+  }
+
+  .bento + .bento {
+    margin-top: 22px;
+  }
+
+  .tabs__tab {
+    /* Comfortable thumb target: this takes the row to ~43px tall, against the
+       37px it sat at before. The tighter inline padding is what lets the four
+       sections sit side by side without scrolling. */
+    padding: 13px 12px;
+  }
+}
+
+@media (max-width: 359px) {
+  /* One column below this: half-width cards leave too little room for a
+     paragraph, and nothing here benefits from being 140px wide. */
+  .bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .header__contact-label {
+    display: none;
+  }
+}

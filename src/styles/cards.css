@@ -1,0 +1,1214 @@
+/* ==========================================================================
+   Bespoke card interiors
+   ========================================================================== */
+
+/* --- Grid placement -------------------------------------------------------
+   Authored against 12 columns; tablet and phone flow automatically using the
+   proportional spans computed in Card.jsx.                                   */
+.bento > .card {
+  grid-column: var(--cs) / span var(--cw);
+  grid-row: var(--rs) / span var(--rh);
+}
+
+@media (max-width: 900px) {
+  .bento > .card {
+    grid-column: auto / span var(--cw-md);
+    grid-row: auto / span var(--rh-md);
+  }
+}
+
+@media (max-width: 640px) {
+  .bento > .card {
+    grid-column: auto / span var(--cw-sm);
+    grid-row: auto;
+    min-height: 148px;
+  }
+}
+
+@media (max-width: 359px) {
+  .bento > .card {
+    grid-column: 1 / -1;
+  }
+}
+
+/* --- Shared bits ---------------------------------------------------------- */
+.card__icon {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  color: currentColor;
+  opacity: 0.55;
+}
+
+.card__linkRow {
+  margin-top: 12px;
+}
+
+.card--onDark {
+  color: #fff;
+}
+
+/* Full-bleed artwork sits behind, caption stays in flow on top. */
+.card--flush .card__body {
+  position: absolute;
+  inset: 0;
+}
+
+.card--flush .card__caption {
+  position: relative;
+  z-index: 1;
+}
+
+/* --- Folder --------------------------------------------------------------- */
+.card--folder {
+  justify-content: flex-end;
+  align-items: flex-start;
+  overflow: visible;
+}
+
+/* Column flex: `align-items` is the horizontal axis here, so the pills must be
+   pinned with justify-content (vertical) and align-items: flex-start (left). */
+.card--folder .card__body {
+  width: 100%;
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+
+.folder__tab {
+  position: absolute;
+  top: -9px;
+  left: 16px;
+  width: 78px;
+  height: 14px;
+  border-radius: 6px 6px 0 0;
+}
+
+.folder__pills {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: auto;
+}
+
+/* --- Role ----------------------------------------------------------------- */
+.role {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.role__title {
+  flex: 1 1 auto;
+}
+
+.role__foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.role__caption {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+/* --- Badge ---------------------------------------------------------------- */
+.badgeCard {
+  display: grid;
+  place-items: center;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.badgeCard svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* --- Degree ---------------------------------------------------------------
+   University logo beside the award. Same anatomy as the LOYAC card below, so
+   the two read as a pair on the Achievements panel.                        */
+.degreeCard {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* A white chip, because the logo file is artwork on a white ground — dropping
+   it straight onto the cream card would just paint a white rectangle anyway,
+   so it may as well be a deliberate frame. */
+.degreeCard__logo {
+  flex: none;
+  display: block;
+  width: 72px;
+  height: 110px;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(20, 20, 30, 0.07),
+    0 6px 16px -12px rgba(20, 20, 30, 0.5);
+}
+
+.degreeCard__logo img {
+  width: 100%;
+  height: 100%;
+  /* `cover`, not `contain`: the file is square but the lockup inside it is
+     496x767 of ink centred at 50.1%/50.1%, so `contain` would fit the file's
+     baked-in white margin rather than the mark and leave the logo tiny. The
+     chip is cut to the ink's own 0.65 aspect, so cover trims only that margin
+     — the crop stays clear of the artwork on every side. */
+  object-fit: cover;
+  object-position: 50.1% 50.1%;
+}
+
+.degreeCard__copy {
+  min-width: 0;
+}
+
+.degreeCard__school {
+  margin-top: 5px;
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.card--onDark .degreeCard__school {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* --- Palette -------------------------------------------------------------- */
+.palette {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-content: start;
+}
+
+.palette__chip {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgba(20, 20, 30, 0.08);
+  transition: transform 220ms var(--ease);
+}
+
+.palette__chip:hover {
+  transform: scale(1.08);
+  z-index: 1;
+}
+
+.palette__feedback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: rgba(12, 12, 18, 0.6);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 160ms var(--ease);
+}
+
+.palette__feedback.is-shown {
+  opacity: 1;
+}
+
+/* --- Wash ----------------------------------------------------------------- */
+.wash {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.card--wash .card__caption {
+  color: rgba(28, 32, 10, 0.62);
+}
+
+/* --- Plumb CTA button ----------------------------------------------------- */
+.ctaCard {
+  display: grid;
+  place-items: center;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.plumbBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 20px;
+  border-radius: var(--r-pill);
+  background: var(--c-plumb);
+  color: #191932;
+  font-size: var(--fs-body-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow: 0 1px 0 rgba(20, 20, 30, 0.06);
+  transition:
+    transform 200ms var(--ease),
+    box-shadow 200ms var(--ease),
+    background-color 200ms var(--ease);
+}
+
+.plumbBtn:hover {
+  transform: translateY(-1px);
+  background: #f2fbaa;
+  box-shadow: 0 6px 18px -8px rgba(120, 140, 20, 0.7);
+}
+
+.plumbBtn:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.plumbBtn--sm {
+  padding: 9px 16px;
+  font-size: var(--fs-body);
+}
+
+/* --- Centred graphic cards ------------------------------------------------ */
+.centreCard {
+  display: grid;
+  place-items: center;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* --- Sticker sheet -------------------------------------------------------- */
+.stickers {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 10px 12px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 6px;
+}
+
+/* Each sticker gets its own resting angle so the sheet looks laid out by
+   hand; hover straightens the one under the cursor. */
+.sticker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 300ms var(--ease);
+}
+
+.sticker:hover {
+  transform: rotate(0deg) scale(1.06);
+}
+
+.sticker--plumb {
+  --tilt: -6deg;
+}
+.sticker--json {
+  --tilt: 4deg;
+}
+.sticker--nocode {
+  --tilt: -3deg;
+}
+.sticker--ai {
+  --tilt: 7deg;
+}
+.sticker--blob {
+  --tilt: 8deg;
+}
+
+.sticker--pill {
+  padding: 7px 15px;
+  border-radius: var(--r-pill);
+  font-weight: 800;
+  font-size: var(--fs-body);
+  border: 2px solid #fff;
+}
+
+.sticker--plumb {
+  background: var(--c-plumb);
+  color: #191932;
+  font-size: var(--fs-body-lg);
+}
+
+.sticker--json {
+  background: #fff;
+  color: #191932;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: var(--fs-caption);
+}
+
+.sticker--nocode {
+  background: #fff;
+  color: #191932;
+}
+
+.sticker--ai {
+  background: #e8dff9;
+  color: #3a2a6d;
+}
+
+.sticker--blob {
+  border: 0;
+}
+
+/* --- Phone mock ----------------------------------------------------------- */
+.phone {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.phone__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.phone__menu {
+  display: grid;
+  gap: 4px;
+}
+
+.phone__menu span {
+  display: block;
+  width: 16px;
+  height: 1.8px;
+  border-radius: 2px;
+  background: #191932;
+}
+
+.phone__screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  padding: 16px 14px;
+}
+
+.phone__headline {
+  font-size: clamp(1.25rem, 2.4vw, var(--fs-display));
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: #191932;
+}
+
+.phone__sub {
+  font-size: var(--fs-body);
+  color: var(--ink-soft);
+}
+
+.phone__fine {
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.phone .plumbBtn {
+  align-self: flex-start;
+}
+
+/* --- Notion table --------------------------------------------------------- */
+.notion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-height: 0;
+}
+
+.notion__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-body-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.notion__emoji {
+  font-size: 13px;
+}
+
+.notion__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.notion__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}
+
+.notion__chip--active {
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: inset 0 -1.5px 0 var(--ink);
+  border-radius: 0;
+}
+
+.notion__rows {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.notion__row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--hairline);
+  font-size: var(--fs-caption);
+  color: var(--ink-soft);
+  transition: background-color 160ms var(--ease);
+}
+
+.notion__row:hover {
+  background: #f7f7f9;
+}
+
+.notion__doc {
+  width: 9px;
+  height: 11px;
+  flex: none;
+  border-radius: 1.5px;
+  background: #d8d8de;
+}
+
+.notion__rowTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Marketplace templates ------------------------------------------------ */
+.templates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-content: center;
+}
+
+.templates__card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px;
+  border-radius: 10px;
+  background: #fff;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  line-height: 1.35;
+  color: #191932;
+  box-shadow: 0 1px 2px rgba(20, 20, 30, 0.06);
+  transition:
+    transform 240ms var(--ease),
+    box-shadow 240ms var(--ease);
+}
+
+.templates__card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -10px rgba(20, 20, 30, 0.35);
+}
+
+.templates__dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+}
+
+.templates__card--violet .templates__dot {
+  background: #7c5cff;
+}
+.templates__card--cream .templates__dot {
+  background: #f6f1e4;
+  box-shadow: inset 0 0 0 1px #e3ddcc;
+}
+.templates__card--lime .templates__dot {
+  background: #e9f58c;
+}
+.templates__card--butter .templates__dot {
+  background: #f5d64f;
+}
+.templates__card--blush .templates__dot {
+  background: #f2a6c0;
+}
+
+/* --- Small-screen tuning -------------------------------------------------- */
+@media (max-width: 640px) {
+
+  .badgeCard svg {
+    width: 104px;
+  }
+
+  .templates {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ==========================================================================
+   Card kinds added for the engineering content
+   ========================================================================== */
+
+/* --- Full-bleed line art (circuit) ---------------------------------------- */
+.fillArt {
+  display: grid;
+  place-items: center;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.fillArt__svg {
+  width: 100%;
+  height: 100%;
+  max-height: 340px;
+}
+
+/* --- Monogram ------------------------------------------------------------- */
+.monogramCard {
+  display: grid;
+  place-items: center;
+  flex: 1 1 auto;
+  min-height: 64px;
+}
+
+/* --- Technology chips ----------------------------------------------------- */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.stack__title {
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.62;
+}
+
+.stack__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-content: flex-start;
+}
+
+.stack__chip {
+  padding: 5px 10px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(20, 20, 30, 0.08);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform 200ms var(--ease);
+}
+
+.stack__chip:hover {
+  transform: translateY(-2px);
+}
+
+.card--onDark .stack__chip {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+/* --- Headline figures ----------------------------------------------------- */
+.metrics {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.metrics__value {
+  display: block;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.metrics__label {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--fs-caption);
+  opacity: 0.66;
+}
+
+/* --- Code sample ---------------------------------------------------------- */
+.code {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.6875rem;
+  line-height: 1.7;
+}
+
+.code code {
+  display: block;
+}
+
+.code__line {
+  display: block;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #dfe3f2;
+}
+
+.code__line--dim {
+  color: #7c86a8;
+}
+
+.code__line--warn {
+  color: #ffcf6b;
+}
+
+/* --- Endpoint list -------------------------------------------------------- */
+.endpoints {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.endpoints__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-caption);
+  min-width: 0;
+}
+
+.endpoints__method {
+  flex: none;
+  width: 52px;
+  padding: 2px 0;
+  border-radius: 5px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+}
+
+.endpoints__method--get {
+  background: #e3f2dc;
+  color: #1f4a37;
+}
+.endpoints__method--post {
+  background: #e8dff9;
+  color: #3a2a6d;
+}
+.endpoints__method--put {
+  background: #fdf0c8;
+  color: #7a5a12;
+}
+.endpoints__method--delete {
+  background: #fbdfe0;
+  color: #8b2a2a;
+}
+
+.endpoints__path {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.endpoints__note {
+  margin-inline-start: auto;
+  flex: none;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* --- Theme swatches ------------------------------------------------------- */
+.themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-content: center;
+}
+
+.themes__item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.themes__chip {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgba(20, 20, 30, 0.1);
+  transition: transform 200ms var(--ease);
+}
+
+.themes__chip > span {
+  width: 40%;
+  height: 8px;
+  border-radius: 999px;
+}
+
+.themes__item:hover .themes__chip {
+  transform: translateY(-2px);
+}
+
+.themes__name {
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* --- Chart ---------------------------------------------------------------- */
+.chartCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.chartCard__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.chartCard__value {
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.chartCard__delta {
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  color: #2f7d52;
+}
+
+.chartCard__svg {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 90px;
+}
+
+/* --- Table extras --------------------------------------------------------- */
+.notion__status {
+  margin-inline-start: auto;
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.625rem;
+  font-weight: 700;
+}
+
+.notion__status--delivered {
+  background: #e3f2dc;
+  color: #1f4a37;
+}
+.notion__status--processing {
+  background: #fdf0c8;
+  color: #7a5a12;
+}
+.notion__status--cancelled {
+  background: #fbdfe0;
+  color: #8b2a2a;
+}
+
+.notion__total {
+  flex: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Small screens -------------------------------------------------------- */
+@media (max-width: 640px) {
+  .themes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .metrics__value {
+    font-size: 1.5rem;
+  }
+
+  .endpoints__note {
+    display: none;
+  }
+
+  .fillArt__svg {
+    max-height: 240px;
+  }
+}
+
+/* --- LOYAC scholarship ----------------------------------------------------
+   The wordmark animates in when the card reveals: letters rise in sequence,
+   then a sheen crosses the mark once. Both are scoped to `.reveal--in` so a
+   card still below the fold doesn't play its animation unseen.             */
+.loyacCard {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.loyacCard__mark {
+  flex: 0 0 auto;
+  width: min(300px, 34%);
+}
+
+.loyacCard__copy {
+  min-width: 0;
+  max-width: 62ch;
+}
+
+.loyac {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.loyac__glyph {
+  opacity: 0;
+  /* fill-box so each letter scales about its own centre, not the whole canvas. */
+  transform-box: fill-box;
+  transform-origin: 50% 70%;
+}
+
+.loyac__sheen {
+  opacity: 0;
+}
+
+.reveal--in .loyac__glyph {
+  animation: loyac-rise 760ms var(--ease) forwards;
+  animation-delay: calc(var(--i) * 120ms);
+}
+
+.reveal--in .loyac__sheen {
+  animation: loyac-sheen 1400ms var(--ease) 820ms forwards;
+}
+
+@keyframes loyac-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18%) scale(0.9);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes loyac-sheen {
+  0% {
+    opacity: 0;
+    transform: translateX(-520px);
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(2100px);
+  }
+}
+
+/* Hovering the card nudges the mark, so it feels alive after the intro. */
+.card--loyac:hover .loyac__letters {
+  transform: translateY(-2px);
+}
+
+.loyac__letters {
+  transition: transform 320ms var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No motion: land the mark in its finished state rather than leaving it
+     invisible, since the animation carries the reveal. */
+  .loyac__glyph {
+    opacity: 1;
+    animation: none;
+  }
+
+  .loyac__sheen {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .loyacCard {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .loyacCard__mark {
+    width: min(220px, 68%);
+  }
+}
+
+/* ==========================================================================
+   Micro-interactions
+   ========================================================================== */
+
+/* --- Chart draws itself in ------------------------------------------------ */
+.mc__line {
+  /* 900 comfortably exceeds the path length, so the dash always clears fully. */
+  stroke-dasharray: 900;
+  stroke-dashoffset: 900;
+}
+
+.mc__area,
+.mc__dot {
+  opacity: 0;
+}
+
+.reveal--in .mc__line {
+  animation: mc-draw 1200ms var(--ease) 120ms forwards;
+}
+
+.reveal--in .mc__area {
+  animation: mc-fade 700ms var(--ease) 700ms forwards;
+}
+
+.reveal--in .mc__dot {
+  animation: mc-pop 420ms var(--ease) 1150ms forwards;
+}
+
+@keyframes mc-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes mc-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mc-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  70% {
+    transform: scale(1.25);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.mc__dot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* --- Counters ------------------------------------------------------------- */
+.metrics__value {
+  /* Tabular figures stop the number jittering sideways as digits change. */
+  font-variant-numeric: tabular-nums;
+}
+
+.chartCard__value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Stack chips stagger in ----------------------------------------------- */
+.stack__chip {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.reveal--in .stack__chip {
+  animation: chip-in 420ms var(--ease) forwards;
+}
+
+/* Cheap stagger without per-chip inline styles. */
+.stack__chip:nth-child(1) { animation-delay: 80ms; }
+.stack__chip:nth-child(2) { animation-delay: 140ms; }
+.stack__chip:nth-child(3) { animation-delay: 200ms; }
+.stack__chip:nth-child(4) { animation-delay: 260ms; }
+.stack__chip:nth-child(5) { animation-delay: 320ms; }
+.stack__chip:nth-child(6) { animation-delay: 380ms; }
+
+@keyframes chip-in {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- Pressable elements --------------------------------------------------- */
+.palette__chip:active,
+.templates__card:active,
+.themes__item:active {
+  transform: scale(0.96);
+}
+
+.arrow-link:active {
+  opacity: 0.5;
+}
+
+/* --- Endpoint rows -------------------------------------------------------- */
+.endpoints__row {
+  border-radius: 6px;
+  padding: 2px 6px;
+  margin-inline: -6px;
+  transition:
+    background-color 200ms var(--ease),
+    transform 200ms var(--ease);
+}
+
+.endpoints__row:hover {
+  background: var(--muted-surface, rgba(20, 20, 30, 0.04));
+  transform: translateX(3px);
+}
+
+.endpoints__method {
+  transition: transform 200ms var(--ease);
+}
+
+.endpoints__row:hover .endpoints__method {
+  transform: scale(1.06);
+}
+
+/* --- Notion rows ---------------------------------------------------------- */
+.notion__row {
+  transition:
+    background-color 180ms var(--ease),
+    padding-inline-start 180ms var(--ease);
+}
+
+.notion__row:hover {
+  padding-inline-start: 6px;
+}
+
+/* --- Icon micro-interactions ---------------------------------------------- */
+.card__icon {
+  transition:
+    transform 320ms var(--ease),
+    opacity 320ms var(--ease);
+}
+
+.card:hover .card__icon {
+  opacity: 0.9;
+  transform: rotate(-12deg) scale(1.1);
+}
+
+.plumbBtn svg {
+  transition: transform 320ms var(--ease);
+}
+
+.plumbBtn:hover svg {
+  transform: translateY(-1px) scale(1.15);
+}
+
+/* --- Folder pills --------------------------------------------------------- */
+.pill {
+  transition:
+    transform 280ms var(--ease),
+    box-shadow 280ms var(--ease);
+}
+
+.card--folder:hover .pill {
+  box-shadow: 0 4px 12px -6px rgba(20, 20, 30, 0.35);
+}
+
+.card--folder:hover .pill:nth-child(1) { transform: translateX(3px); }
+.card--folder:hover .pill:nth-child(2) { transform: translateX(6px); }
+.card--folder:hover .pill:nth-child(3) { transform: translateX(9px); }
+
+/* --- Theme swatches ------------------------------------------------------- */
+.themes__chip > span {
+  transition: width 300ms var(--ease);
+}
+
+.themes__item:hover .themes__chip > span {
+  width: 62%;
+}
+
+/* --- Phone mock ----------------------------------------------------------- */
+.phone {
+  transition: transform 420ms var(--ease);
+}
+
+.card--phone:hover .phone {
+  transform: translateY(-3px);
+}
+
+/* --- Reduced motion ------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  /* Land every entrance animation in its finished state rather than leaving
+     content invisible when the animation is suppressed. */
+  .mc__line {
+    stroke-dashoffset: 0;
+  }
+
+  .mc__area,
+  .mc__dot,
+  .stack__chip {
+    opacity: 1;
+    transform: none;
+  }
+}
