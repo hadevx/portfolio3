@@ -25,10 +25,46 @@
   --muted: #9a9aa2;
   --hairline: #e9e9ec;
   --surface: #ffffff;
+  /* Foreground for anything painted *on* --ink (pills, the tab indicator, the
+     back-to-top button). Flips with the theme so those never go white-on-white. */
+  --on-ink: #ffffff;
+  --raised: #ffffff; /* chips and pills that sit on a coloured card */
+  --scrim: rgba(16, 16, 22, 0.42);
+  /* Pointer spotlight strength; the dark theme needs a brighter one to read. */
+  --spot: rgba(255, 255, 255, 0.5);
+  /* Plain white cards need a tinted glow — a white one on a white card is
+     nothing at all. */
+  --spot-outlined: rgba(120, 143, 226, 0.16);
+  --spot-size: 320px;
+
+  /* The product mark inside the mock-ups, and the ink of the degree seal.
+     Both are drawn on card colours that invert with the theme, so they are
+     tokens rather than literals in the SVG. */
+  --mark-bg: #191932;
+  --mark-fg: #e9f58c;
+  --seal-ink: #1f4a37;
+
+  /* Award card. One gold ramp, used by the seal, the foil sweep and the rays,
+     so all three catch the light as one material rather than three yellows. */
+  --gold-deep: #b8862c;
+  --gold: #e7bd45;
+  --gold-bright: #ffeaa0;
+
+  /* macOS folder. Back panel and tab are one tone, the front flap a lighter
+     one — that two-tone split, not the blue, is what makes the shape read as a
+     folder rather than a blue rectangle. */
+  --folder-back-top: #5f96d8;
+  --folder-back-bottom: #4d83c9;
+  --folder-front-top: #8dc0ee;
+  --folder-front-bottom: #5590d8;
+  --folder-lip: rgba(255, 255, 255, 0.55);
+  --folder-shadow: rgba(28, 48, 84, 0.34);
+  --folder-paper-1: #ffffff;
+  --folder-paper-2: #f6f1e4;
+  --folder-paper-3: #e9f0fa;
 
   /* Card palette, sampled from the reference */
   --c-periwinkle: #a9bee9;
-  --c-periwinkle-tab: #97afe0;
   --c-vermilion: #e8452c;
   --c-maroon: #8d1b10;
   --c-maroon-line: #dfae82;
@@ -57,6 +93,76 @@
   /* --- Motion ----------------------------------------------------------- */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --dur: 420ms;
+}
+
+/* ==========================================================================
+   Dark theme
+   ==========================================================================
+   The boot script in index.html always resolves the stored preference to a
+   concrete `data-theme`, so this is the only dark block in the codebase —
+   there is no parallel `prefers-color-scheme` copy to keep in sync.
+
+   Note what is *not* here: no per-card overrides. Every card colour below is
+   re-pointed to a dark tone, which means a card's text can stay `--ink` in both
+   themes. The alternative — keeping the light card colours and flipping text
+   per card — needs a paired ink token for all twelve and gets one wrong.       */
+:root[data-theme="dark"] {
+  --bg: #0b0b0f;
+  --ink: #f1f1f4;
+  --ink-soft: #a6a6b2;
+  --muted: #74747f;
+  --hairline: #26262e;
+  --surface: #111116;
+  --on-ink: #0b0b0f;
+  --raised: #1c1c23;
+  --scrim: rgba(4, 4, 8, 0.62);
+  --spot: rgba(255, 255, 255, 0.085);
+  --spot-outlined: rgba(255, 255, 255, 0.06);
+
+  /* Card palette, re-voiced for a dark page: the saturated ones lose a little
+     luminance, the pale ones (lime, cream, yellow, lavender) become deep tints
+     of the same hue rather than washing the grid out. */
+  --c-periwinkle: #2b3450;
+  --c-vermilion: #9e3220;
+  --c-maroon: #5e1610;
+  --c-maroon-line: #a5763f;
+  --c-lime: #313d1d;
+  --c-yellow: #453915;
+  --c-forest: #15332a;
+  --c-mint: #1b3025;
+  --c-cream: #2b2721;
+  --c-lavender: #282342;
+  --c-plumb: #3a411b;
+  --c-navy: #191932;
+  --c-navy-deep: #101024;
+
+  /* The mark inverts rather than being redrawn: a navy disc vanishes on a dark
+     card, and the lime it carries is the half of the pair that reads. */
+  --mark-bg: #e9f58c;
+  --mark-fg: #191932;
+  --seal-ink: #7fc9a3;
+
+  --gold-deep: #a8792a;
+  --gold: #dcb244;
+  --gold-bright: #f7e29b;
+
+  /* Deeper and less luminous, the way Finder's folders sit on a dark desktop.
+     The paper keeps its warmth but stops short of white — a pure white sheet on
+     a dark page glows. */
+  --folder-back-top: #3d6b9e;
+  --folder-back-bottom: #305886;
+  --folder-front-top: #5286bd;
+  --folder-front-bottom: #356494;
+  --folder-lip: rgba(255, 255, 255, 0.26);
+  --folder-shadow: rgba(0, 0, 0, 0.5);
+  --folder-paper-1: #d3d7de;
+  --folder-paper-2: #cac5b8;
+  --folder-paper-3: #c0ccdd;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-lift: 0 14px 34px -14px rgba(0, 0, 0, 0.8);
+
+  color-scheme: dark;
 }
 
 /* --- Reset ---------------------------------------------------------------- */
@@ -156,5 +262,86 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* --- View Transitions -----------------------------------------------------
+   Two different transitions run through this API and they want opposite
+   defaults, so they are told apart by `data-vt` on <html>.
+
+   `data-vt="theme"` — the theme wipe. The browser's built-in root cross-fade is
+   switched off, because JS is animating a clip-path on the incoming snapshot
+   instead; leaving the cross-fade on would fade the old snapshot out from under
+   the growing circle and turn the wipe edge into a smear.
+
+   No attribute — the card → dialog morph. That one wants every default the API
+   gives it, including the root cross-fade, so nothing is overridden. Scoping
+   matters here: an unscoped `z-index: 2` on the new root snapshot would stack
+   the whole incoming page *above* the morphing card group and hide the effect
+   entirely.                                                                    */
+:root[data-vt="theme"]::view-transition-old(root),
+:root[data-vt="theme"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* The new theme is revealed *over* the old snapshot, so the old one must not
+   paint on top of the growing circle. */
+:root[data-vt="theme"]::view-transition-old(root) {
+  z-index: 1;
+}
+
+:root[data-vt="theme"]::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* --- Print ----------------------------------------------------------------
+   The page is a bento collage held together by colour; on paper it is a CV.
+   Chrome, controls and decoration are dropped, cards linearise, and every card
+   in every panel prints — not just the open tab (see App.jsx `printing`).     */
+@media print {
+  :root {
+    --bg: #fff;
+    --ink: #000;
+    --ink-soft: #222;
+    --muted: #555;
+    --hairline: #bbb;
+  }
+
+  .header,
+  .tabs,
+  .toTop,
+  .skip-link,
+  .cmdk,
+  .cmdk-scrim,
+  .progress,
+  .card__expand,
+  .detail {
+    display: none !important;
+  }
+
+  .card {
+    break-inside: avoid;
+    box-shadow: none !important;
+    outline: 1px solid #ddd;
+  }
+
+  /* Cards start invisible and are revealed as they scroll into view. Printing
+     mounts four panels' worth at once, none of which the reveal observer will
+     ever get a scroll event for — without this the page prints blank. */
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .card::after {
+    display: none !important;
+  }
+
+  /* Print the destination of every link that isn't already showing it. */
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 9px;
+    color: #555;
   }
 }

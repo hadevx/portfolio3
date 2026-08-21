@@ -1,7 +1,9 @@
 import useReveal from "../hooks/useReveal";
 import useParallax from "../hooks/useParallax";
+import { ArrowUpRight, ExpandIcon } from "./art/Icons";
 import {
   ArrowLink,
+  AwardBody,
   BadgeBody,
   ChartBody,
   CircuitBody,
@@ -44,6 +46,7 @@ const FULL_WIDTH_ON_PHONE = new Set([
   "themes",
   "loyac",
   "degree",
+  "award",
 ]);
 
 /** Cards whose artwork runs to the edge. */
@@ -64,10 +67,12 @@ function responsiveSpans(w, kind) {
   return { md, sm };
 }
 
-export default function Card({ card, index = 0, copied, onCopy }) {
+export default function Card({ card, index = 0, copied, onCopy, onExpand, morphing }) {
   const [ref, shown] = useReveal();
   const parallaxRef = useParallax();
   const { md, sm } = responsiveSpans(card.w, card.kind);
+  const expandable = Boolean(card.detail) && typeof onExpand === "function";
+  const linked = Boolean(card.href);
 
   const classes = [
     "card",
@@ -77,6 +82,8 @@ export default function Card({ card, index = 0, copied, onCopy }) {
     FLUSH.has(card.kind) && "card--flush",
     PARALLAX.has(card.kind) && "card--parallax",
     "card--lift",
+    expandable && "card--expandable",
+    linked && "card--linked",
     "reveal",
     shown && "reveal--in",
   ]
@@ -94,6 +101,11 @@ export default function Card({ card, index = 0, copied, onCopy }) {
     // Stagger the reveal along the row, capped so late cards aren't left waiting.
     "--reveal-delay": `${Math.min(index * 45, 320)}ms`,
     background: card.bg || undefined,
+    /* Half of a shared-element morph: the dialog that opens from this card
+       carries the same name, and the browser tweens between the two. Set only
+       for the one frame the transition is captured on — two elements sharing a
+       view-transition-name at once aborts the whole transition. */
+    viewTransitionName: morphing ? `card-${card.id}` : undefined,
   };
 
   // One node, two refs: reveal observes it, parallax listens on it.
@@ -122,6 +134,42 @@ export default function Card({ card, index = 0, copied, onCopy }) {
           <ArrowLink href={card.link.href}>{card.link.label}</ArrowLink>
         </p>
       )}
+
+      {/*
+        A card with an `href` is a link end to end.
+
+        One anchor stretched over the tile, rather than wrapping the whole card
+        in an `<a>`: wrapping puts every heading, paragraph and image inside the
+        link, so a screen reader reads the entire card as the link's name. This
+        way the name is one deliberate sentence, and the tile is still clickable
+        anywhere. It only works because linked cards hold nothing else
+        interactive — the moment one does, the overlay would swallow it.
+      */}
+      {linked && (
+        <a
+          className="card__link"
+          href={card.href}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={card.hrefLabel ?? `${card.title} — opens in a new tab`}>
+          <span className="card__linkGlyph" aria-hidden>
+            <ArrowUpRight size={12} />
+          </span>
+        </a>
+      )}
+
+      {/* Only cards with a written case study behind them offer to open one.
+          Always in the tab order — revealing the control on hover alone would
+          hide the deepest content on the page from anyone on a keyboard. */}
+      {expandable && (
+        <button
+          type="button"
+          className="card__expand"
+          onClick={() => onExpand(card)}
+          aria-label={`Read the case study: ${card.title ?? card.caption}`}>
+          <ExpandIcon />
+        </button>
+      )}
     </article>
   );
 }
@@ -129,12 +177,21 @@ export default function Card({ card, index = 0, copied, onCopy }) {
 function renderBody(card, { copied, onCopy, shown }) {
   switch (card.kind) {
     case "folder":
-      return <FolderBody pills={card.pills} tabColor={card.tabColor} />;
+      return <FolderBody pills={card.pills} />;
     case "role":
       return <RoleBody title={card.title} caption={card.caption} />;
     case "prose":
       return (
         <ProseBody title={card.title} text={card.text} icon={card.icon} link={card.link} />
+      );
+    case "award":
+      return (
+        <AwardBody
+          eyebrow={card.eyebrow}
+          title={card.title}
+          text={card.text}
+          meta={card.meta}
+        />
       );
     case "circuit":
       return <CircuitBody />;

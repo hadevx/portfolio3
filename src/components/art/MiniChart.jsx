@@ -53,7 +53,8 @@ export default function MiniChart({ className = "" }) {
         cx={points.at(-1)[0]}
         cy={points.at(-1)[1]}
         r="4"
-        fill="#fff"
+        /* The dot punches a hole in the line, so it is the card behind it. */
+        fill="var(--surface)"
         stroke="#5B6CFF"
         strokeWidth="2.5"
         vectorEffect="non-scaling-stroke"

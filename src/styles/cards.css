@@ -32,6 +32,40 @@
 }
 
 /* --- Shared bits ---------------------------------------------------------- */
+
+/*
+ * Cards sit in fixed-height tracks, but their copy rarely fills one — so a
+ * top-aligned body left a third to a half of nearly every tile empty, which is
+ * the single thing that made the grid read as unfinished. Centring the block
+ * turns that leftover into margin above *and* below, which is composition
+ * rather than shortfall. The caption keeps its `margin-top: auto` and stays
+ * pinned to the foot regardless.
+ */
+.card--prose .card__body,
+.card--loyac .card__body,
+.card--degree .card__body {
+  justify-content: center;
+}
+
+/* Short rule above a heading. Wipes in from the left with the reveal, so it
+   reads as being drawn rather than just being there. */
+.card__rule {
+  display: block;
+  width: 26px;
+  height: 2px;
+  margin-bottom: 11px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.34;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 520ms var(--ease) 120ms;
+}
+
+.reveal--in .card__rule {
+  transform: scaleX(1);
+}
+
 .card__icon {
   position: absolute;
   top: 14px;
@@ -59,36 +93,484 @@
   z-index: 1;
 }
 
-/* --- Folder --------------------------------------------------------------- */
+/* --- Folder ----------------------------------------------------------------
+   The folder *is* the card: art runs edge to edge and the pills sit on its
+   front flap, so the tile carries no background or outline of its own.        */
 .card--folder {
-  justify-content: flex-end;
-  align-items: flex-start;
   overflow: visible;
+  /* Beats `.card`'s own `background: var(--surface)`; both are one class deep
+     and this sheet loads last. */
+  background: transparent;
 }
 
-/* Column flex: `align-items` is the horizontal axis here, so the pills must be
-   pinned with justify-content (vertical) and align-items: flex-start (left). */
+/*
+ * `position: static`, deliberately — this is what lets the art reach the tile
+ * edges.
+ *
+ * `.card` is already `position: relative`, so taking the body out of the
+ * positioning chain means `inset: 0` on `.macFolder` resolves against the card
+ * itself and ignores its 16px padding. The pills stay inside the body, and so
+ * keep that padding, which is exactly the split we want.
+ *
+ * This overrides `position: relative` from the `.card > *` rule in the
+ * spotlight block below — two classes beat one class plus a universal, so the
+ * order of the two rules doesn't matter.
+ */
 .card--folder .card__body {
-  width: 100%;
+  position: static;
+  /* Column flex: main axis is vertical, so the pills are pushed down with
+     justify-content and left with align-items. */
   justify-content: flex-end;
   align-items: flex-start;
 }
 
-.folder__tab {
+.macFolder {
   position: absolute;
-  top: -9px;
-  left: 16px;
-  width: 78px;
-  height: 14px;
-  border-radius: 6px 6px 0 0;
+  inset: 0;
+  z-index: 0;
+}
+
+/* --- Back panel and tab --- */
+.macFolder__back {
+  position: absolute;
+  /* The tab occupies the strip above; 20px is its height. */
+  inset: 20px 0 0 0;
+  /* Square top-left. The tab's left edge is a straight vertical line at x=0,
+     and it only covers the panel down to y=21 — a rounded corner here curves
+     away underneath it and bites a notch out of the left edge. Every other
+     corner is exposed and stays round. */
+  border-radius: 0 var(--r-card) var(--r-card) var(--r-card);
+  background: linear-gradient(
+    180deg,
+    var(--folder-back-top),
+    var(--folder-back-bottom)
+  );
+}
+
+.macFolder__tab {
+  position: absolute;
+  left: 0;
+  /* One pixel of overlap, so no hairline seam shows where the two meet. */
+  bottom: calc(100% - 1px);
+  width: 100%;
+  height: 21px;
+  fill: var(--folder-back-top);
+}
+
+/* --- Paper --- */
+.macFolder__sheet {
+  position: absolute;
+  bottom: 30%;
+  z-index: 1;
+  border-radius: 3px 3px 0 0;
+  box-shadow: 0 2px 6px -2px var(--folder-shadow);
+  transition: transform 380ms var(--ease);
+}
+
+/*
+ * Descending peek, rising width: the widest sheet sits lowest, so the stack
+ * steps instead of looking like one badly aligned rectangle.
+ *
+ * No rotation. An earlier version tilted each sheet a degree or two for a
+ * "loose paper" look and it read as a crooked wedge, not paper — the only
+ * pivot available is far below the visible strip, so a fraction of a degree
+ * swings the exposed top edge by ten pixels across a wide tile. Finder's
+ * folders hold their paper square, and so does this.
+ */
+.macFolder__sheet--1 {
+  top: calc(20px + 12%);
+  left: 19%;
+  right: 19%;
+  background: var(--folder-paper-1);
+}
+
+.macFolder__sheet--2 {
+  top: calc(20px + 15%);
+  left: 13%;
+  right: 13%;
+  background: var(--folder-paper-2);
+}
+
+.macFolder__sheet--3 {
+  top: calc(20px + 17.5%);
+  left: 7.5%;
+  right: 7.5%;
+  background: var(--folder-paper-3);
+}
+
+/* --- Front flap --- */
+.macFolder__front {
+  position: absolute;
+  /* Same width as the back — in a real folder the two panels are one piece of
+     card folded, so an inset front reads as a pocket instead. */
+  inset: calc(20px + 20%) 0 0 0;
+  z-index: 2;
+  border-radius: var(--r-card);
+  background: linear-gradient(
+    180deg,
+    var(--folder-front-top),
+    var(--folder-front-bottom)
+  );
+  /* The specular hairline along the fold. An inset shadow rather than a 1px
+     element, because it then follows the corner radius exactly — a 2px strip
+     with the same radius clips into a wedge at the corners. */
+  box-shadow:
+    inset 0 1px 0 var(--folder-lip),
+    /* Cast up onto the paper, so the flap sits in front of it. */ 0 -3px 8px -4px
+      var(--folder-shadow),
+    /* And the folder's own ground shadow. */ 0 6px 14px -12px var(--folder-shadow);
+  transform-origin: 50% 100%;
+  transition:
+    transform 420ms var(--ease),
+    box-shadow 420ms var(--ease);
 }
 
 .folder__pills {
+  position: relative;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
   margin-top: auto;
+}
+
+/* White on blue in either theme — the themed pill would be a dark chip on a
+   dark folder, which is the one place that pairing doesn't read. */
+.card--folder .pill {
+  background: rgba(255, 255, 255, 0.94);
+  color: #17253c;
+}
+
+/* ==========================================================================
+   Award
+   The one card built to carry a headline. Deep ink so the gold reads, a seal
+   with light behind it, and a foil sweep that crosses the title once.
+   ========================================================================== */
+.card--award {
+  /* Beats `.card`'s `background: var(--surface)` on order — same specificity,
+     and this sheet loads last. A gradient can't come from the `bg` field in
+     content.js, which sets a single colour. */
+  background:
+    radial-gradient(120% 140% at 12% 0%, #2b2550 0%, transparent 60%),
+    linear-gradient(135deg, var(--c-navy-deep), var(--c-navy) 60%, #221c3c);
+}
+
+.award {
+  display: flex;
+  /* Stretch, not centre: the copy column owns the full height so the meta row
+     can be pinned to the bottom edge. Laid out like the plaque it describes —
+     title at the top, the particulars along the foot. */
+  align-items: stretch;
+  gap: clamp(18px, 3vw, 42px);
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-block: 4px;
+}
+
+/* --- Seal, and the light behind it --- */
+.award__sealWrap {
+  position: relative;
+  flex: none;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: clamp(150px, 18vw, 236px);
+  aspect-ratio: 1;
+}
+
+/*
+ * The rays are one element and no images.
+ *
+ * `repeating-conic-gradient` draws the spokes — a hard gold wedge, a wider
+ * transparent gap, repeated around the circle. On its own that is a hard-edged
+ * pinwheel filling the whole box, so a radial `mask` fades it out before it
+ * reaches the edges, which is what turns it into light rather than a graphic.
+ *
+ * It rotates for a full minute per turn. Fast enough to notice if you watch it,
+ * slow enough that it never competes with the text beside it.
+ */
+.award__rays {
+  position: absolute;
+  inset: -22%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--gold) 17%, transparent) 0deg 2.2deg,
+    transparent 2.2deg 17deg
+  );
+  /* Hollow in the middle as well as faded at the rim, so the light rings the
+     wreath instead of washing across it. */
+  mask: radial-gradient(
+    closest-side,
+    transparent 26%,
+    rgba(0, 0, 0, 0.8) 42%,
+    transparent 66%
+  );
+  animation: award-spin 60s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes award-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* --- The laurel itself --- */
+.laurel {
+  position: relative;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.laurel__stem {
+  fill: none;
+  stroke: var(--gold-deep);
+  stroke-width: 2;
+  stroke-linecap: round;
+  /* Drawn on with a dash offset, like the dashboard chart. The length is set
+     comfortably longer than the path so it always fully clears. */
+  stroke-dasharray: 400;
+  stroke-dashoffset: 400;
+}
+
+.laurel__leaf {
+  fill: var(--gold);
+  /* `fill-box` makes `transform-origin` resolve against the shape's own bounds
+     instead of the SVG canvas corner — without it every leaf scales toward the
+     top-left of the viewBox rather than its own anchor. */
+  transform-box: fill-box;
+  /* `left` is the leaf's base, where it meets the stem, so it sprouts outward
+     rather than inflating from its middle. */
+  transform-origin: left center;
+  transform: scale(0);
+  opacity: 0;
+}
+
+.laurel__star {
+  fill: var(--gold-bright);
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0) rotate(-40deg);
+  opacity: 0;
+}
+
+/* Everything above waits for the card to be revealed, so the seal is never
+   assembled while it is still below the fold. */
+.reveal--in .laurel__stem {
+  transition: stroke-dashoffset 900ms var(--ease) 120ms;
+  stroke-dashoffset: 0;
+}
+
+.reveal--in .laurel__leaf {
+  /* Index written by LaurelSeal; the wreath grows from its base outward. */
+  animation: leaf-in 460ms var(--ease) forwards;
+  animation-delay: calc(220ms + var(--i) * 55ms);
+}
+
+.reveal--in .laurel__star {
+  animation: star-in 620ms var(--ease) 760ms forwards;
+}
+
+@keyframes leaf-in {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes star-in {
+  from {
+    transform: scale(0.2) rotate(-40deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+/* --- Sparkles --- */
+.award__spark {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  /* A four-point star from two crossed radial gradients — cheaper than an SVG
+     and it scales with the element. */
+  background:
+    radial-gradient(closest-side, var(--gold-bright), transparent) 50% 50% / 100% 22% no-repeat,
+    radial-gradient(closest-side, var(--gold-bright), transparent) 50% 50% / 22% 100% no-repeat;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.reveal--in .award__spark {
+  animation: twinkle 3.6s var(--ease) infinite;
+}
+
+.award__spark--1 {
+  top: 8%;
+  right: 10%;
+  animation-delay: 1.1s;
+}
+
+.award__spark--2 {
+  bottom: 16%;
+  left: 4%;
+  width: 9px;
+  height: 9px;
+  animation-delay: 2.3s;
+}
+
+.award__spark--3 {
+  top: 30%;
+  left: -2%;
+  width: 7px;
+  height: 7px;
+  animation-delay: 3.1s;
+}
+
+@keyframes twinkle {
+  0%,
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  82% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* --- Copy --- */
+.award__copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+  padding-block: 8px;
+}
+
+.award__eyebrow {
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--gold) 80%, #fff);
+}
+
+/*
+ * The foil.
+ *
+ * The gradient is painted across the text box and then clipped to the glyphs
+ * with `background-clip: text`; the text's own colour has to go transparent or
+ * it paints straight over the top. Sizing the gradient at 250% leaves room to
+ * slide, so animating `background-position` sweeps a bright band through the
+ * letters — the same way light crosses a foil-stamped certificate.
+ *
+ * The `-webkit-` prefix is not legacy dressing: Safari still requires it.
+ */
+.award__title {
+  margin-top: 7px;
+  font-size: clamp(1.75rem, 1.1rem + 2.6vw, 3.15rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  /* Gold at both ends with one bright band through the middle, deliberately.
+     An asymmetric ramp leaves the letters a different shade depending on where
+     the sweep stopped — and under reduced motion, where the global switch
+     collapses the animation to its final frame, "wherever it stopped" is the
+     only state anyone sees. This way every resting position is the same gold. */
+  background: linear-gradient(
+    100deg,
+    var(--gold) 0%,
+    var(--gold) 32%,
+    var(--gold-bright) 45%,
+    #fffdf2 50%,
+    var(--gold-bright) 55%,
+    var(--gold) 68%,
+    var(--gold) 100%
+  );
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.reveal--in .award__title {
+  animation: foil 4.5s var(--ease) 900ms infinite;
+}
+
+@keyframes foil {
+  0% {
+    background-position: 100% 0;
+  }
+  /* The sweep takes a third of the cycle; the rest is the pause before it comes
+     round again. One continuous scroll reads as a loading shimmer. */
+  35%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+.award__text {
+  margin-top: 12px;
+  max-width: 58ch;
+  font-size: var(--fs-body-lg);
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.award__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 34px;
+  /* Pushed to the foot of the column rather than trailing the paragraph, so the
+     card's empty space sits between the copy and the particulars instead of
+     pooling underneath everything. */
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.award__meta dt {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.44);
+}
+
+.award__meta dd {
+  margin: 4px 0 0;
+  font-size: var(--fs-body-lg);
+  font-weight: 600;
+  color: #fff;
+}
+
+/* Under 700px the seal and the copy stop fitting side by side. */
+@media (max-width: 700px) {
+  .award {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .award__sealWrap {
+    width: 118px;
+    align-self: center;
+  }
+
+  .award__meta {
+    gap: 10px 22px;
+  }
 }
 
 /* --- Role ----------------------------------------------------------------- */
@@ -101,6 +583,16 @@
 
 .role__title {
   flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  /* Set as a statement. At the shared card-title size it was a caption sitting
+     in a mostly empty tile; this is the one line on the page that says what I
+     do, so it gets the room. */
+  font-size: clamp(1.25rem, 0.95rem + 1.5vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.032em;
+  line-height: 1.06;
+  text-wrap: balance;
 }
 
 .role__foot {
@@ -122,10 +614,16 @@
   place-items: center;
   flex: 1 1 auto;
   min-height: 0;
+  /* The seal is drawn entirely in currentColor, so this line is its ink. */
+  color: var(--seal-ink);
 }
 
 .badgeCard svg {
-  max-width: 100%;
+  /* Fills the tile rather than floating at a fixed 124px in the middle of it.
+     `width: 100%` with the cap means it grows on a wide tile and shrinks on a
+     narrow one, and the seal is round so height follows. */
+  width: 100%;
+  max-width: 210px;
   height: auto;
 }
 
@@ -332,7 +830,7 @@
   border-radius: var(--r-pill);
   font-weight: 800;
   font-size: var(--fs-body);
-  border: 2px solid #fff;
+  border: 2px solid var(--surface);
 }
 
 .sticker--plumb {
@@ -342,15 +840,15 @@
 }
 
 .sticker--json {
-  background: #fff;
-  color: #191932;
+  background: var(--raised);
+  color: var(--ink);
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
   font-size: var(--fs-caption);
 }
 
 .sticker--nocode {
-  background: #fff;
-  color: #191932;
+  background: var(--raised);
+  color: var(--ink);
 }
 
 .sticker--ai {
@@ -369,7 +867,9 @@
   flex: 1 1 auto;
   min-height: 0;
   border-radius: 10px;
-  background: #fff;
+  /* A themed surface rather than a fixed white one: the copy inside uses --ink
+     and --ink-soft, which on a dark page would be light text on a white mock. */
+  background: var(--surface);
   overflow: hidden;
   box-shadow: inset 0 0 0 1px var(--hairline);
 }
@@ -392,7 +892,7 @@
   width: 16px;
   height: 1.8px;
   border-radius: 2px;
-  background: #191932;
+  background: var(--ink);
 }
 
 .phone__screen {
@@ -409,7 +909,7 @@
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.05;
-  color: #191932;
+  color: var(--ink);
 }
 
 .phone__sub {
@@ -479,8 +979,16 @@
 .notion__rows {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
+}
+
+/* Rows share whatever height the tile has left, the same way the technology
+   list does — five fixed-height rows in a tall tile left a gap underneath. */
+.notion__row {
+  flex: 1 1 auto;
+  min-height: 26px;
 }
 
 .notion__row {
@@ -495,7 +1003,7 @@
 }
 
 .notion__row:hover {
-  background: #f7f7f9;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
 }
 
 .notion__doc {
@@ -503,7 +1011,7 @@
   height: 11px;
   flex: none;
   border-radius: 1.5px;
-  background: #d8d8de;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
 }
 
 .notion__rowTitle {
@@ -528,11 +1036,11 @@
   gap: 8px;
   padding: 11px;
   border-radius: 10px;
-  background: #fff;
+  background: var(--raised);
   font-size: var(--fs-caption);
   font-weight: 600;
   line-height: 1.35;
-  color: #191932;
+  color: var(--ink);
   box-shadow: 0 1px 2px rgba(20, 20, 30, 0.06);
   transition:
     transform 240ms var(--ease),
@@ -597,57 +1105,287 @@
   max-height: 340px;
 }
 
-/* --- Monogram ------------------------------------------------------------- */
+/* --- Circuit ---------------------------------------------------------------
+   The bright layer sits on top of the copper and carries one short dash per
+   trace: 18 units drawn, 400 blank. Sliding the dash offset the length of the
+   path is therefore a single lit segment travelling from the die out to the pad
+   and nothing else — no per-frame work, no second element to keep in step.    */
+.circuit__live path {
+  /* Bright enough to read as current against the copper, not merely a lighter
+     copper. */
+  stroke: #ffe2b0;
+  stroke-width: 3;
+  /* Fractions, because the paths are normalised to a length of 1: 0.14 of the
+     trace lit, the rest blank. Sliding the offset one full period therefore
+     walks that segment from the die to the pad on every trace alike. */
+  stroke-dasharray: 0.14 1;
+  stroke-dashoffset: 1.14;
+  opacity: 0;
+}
+
+.reveal--in .circuit__live path {
+  animation: current 3.4s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+  /* Staggered so the eight traces never pulse in lockstep, which would read as
+     a blink rather than as traffic. */
+  animation-delay: calc(var(--i) * 420ms);
+}
+
+@keyframes current {
+  0% {
+    stroke-dashoffset: 1.14;
+    opacity: 0;
+  }
+  10%,
+  56% {
+    opacity: 1;
+  }
+  68%,
+  100% {
+    stroke-dashoffset: 0.14;
+    opacity: 0;
+  }
+}
+
+.circuit__pad {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.reveal--in .circuit__pad {
+  animation: pad-pulse 3.4s var(--ease) infinite;
+  /* Lands just as the dash on the matching trace arrives. */
+  animation-delay: calc(var(--i) * 420ms + 2s);
+}
+
+@keyframes pad-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  8% {
+    transform: scale(1.7);
+    opacity: 1;
+  }
+}
+
+.circuit__core {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.reveal--in .circuit__core {
+  animation: core-breathe 3.4s var(--ease) infinite;
+}
+
+@keyframes core-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* --- Brand mark ------------------------------------------------------------
+   The mark's two colours invert between themes; see --mark-bg / --mark-fg. */
+.brandMark__disc {
+  fill: var(--mark-bg);
+}
+
+.brandMark__glyph {
+  fill: var(--mark-fg);
+}
+
+.brandMark__stroke {
+  fill: none;
+  stroke: var(--mark-fg);
+}
+
+/* --- Monogram --------------------------------------------------------------
+   `pathLength="1"` on every stroke (see Monogram.jsx) is what lets one dash
+   length cover all five, whatever their real geometry. Each stroke is offset by
+   its position so the mark is written in the order a hand would write it: the
+   h, then the n, then the flourish underneath.                               */
+.monogram--draw path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.reveal--in .monogram--draw path {
+  animation: sign 700ms var(--ease) forwards;
+}
+
+.reveal--in .monogram--draw path:nth-child(1) {
+  animation-delay: 160ms;
+}
+.reveal--in .monogram--draw path:nth-child(2) {
+  animation-delay: 420ms;
+}
+.reveal--in .monogram--draw path:nth-child(3) {
+  animation-delay: 680ms;
+}
+.reveal--in .monogram--draw path:nth-child(4) {
+  animation-delay: 880ms;
+}
+.reveal--in .monogram--draw path:nth-child(5) {
+  animation-delay: 1180ms;
+}
+
+@keyframes sign {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 .monogramCard {
+  position: relative;
   display: grid;
   place-items: center;
   flex: 1 1 auto;
   min-height: 64px;
 }
 
-/* --- Technology chips ----------------------------------------------------- */
+/*
+ * Construction guides behind the mark, the way a logo is presented in a brand
+ * manual. Four horizontal rules — cap height, x-height, baseline, descender —
+ * and one centre line, all from `repeating`-free gradients so each sits exactly
+ * where it is put.
+ *
+ * They are the reason this tile no longer reads as a mark stranded in an empty
+ * box: the space around a logo is the subject of a page like this, and guides
+ * are how you say so.
+ */
+.monogramCard__guides {
+  position: absolute;
+  /* Inset well clear of the tile edges: guides that run edge to edge read as
+     ruled paper, where a contained block reads as a construction drawing. */
+  inset: 12% 16%;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(currentColor, currentColor) 0 22% / 100% 1px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 42% / 100% 1px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 74% / 100% 1px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 90% / 100% 1px no-repeat,
+    linear-gradient(currentColor, currentColor) 50% 0 / 1px 100% no-repeat;
+  transition: opacity 600ms var(--ease) 300ms;
+}
+
+.reveal--in .monogramCard__guides {
+  opacity: 0.14;
+}
+
+/* Brought up on hover — the guides are the detail you get for looking. */
+@media (hover: hover) and (pointer: fine) {
+  .card--monogram:hover .monogramCard__guides {
+    opacity: 0.3;
+    transition-delay: 0ms;
+  }
+}
+
+/* --- Technology list -------------------------------------------------------
+   A numbered spec sheet. Rows are `flex: 1 1 auto`, so they take their content
+   height and then share whatever the tile has left — which means the list fills
+   a short tile and a tall one alike without either being told how tall it is.
+   `flex-basis: 0` would divide the space perfectly evenly but collapses to
+   nothing in the auto-height cards on phones.                                */
 .stack {
   display: flex;
   flex-direction: column;
-  gap: 10px;
   flex: 1 1 auto;
   min-height: 0;
+}
+
+.stack__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 16%, transparent);
 }
 
 .stack__title {
   font-size: var(--fs-caption);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   opacity: 0.62;
 }
 
-.stack__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-content: flex-start;
-}
-
-.stack__chip {
-  padding: 5px 10px;
-  border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow: inset 0 0 0 1px rgba(20, 20, 30, 0.08);
+.stack__count {
   font-size: var(--fs-caption);
-  font-weight: 600;
-  white-space: nowrap;
-  transition: transform 200ms var(--ease);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.34;
 }
 
-.stack__chip:hover {
-  transform: translateY(-2px);
+.stack__list {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
-.card--onDark .stack__chip {
-  background: rgba(255, 255, 255, 0.1);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-  color: #fff;
+.stack__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 26px;
+  padding-block: 3px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+/* No rule under the last row — it would read as a cut-off table. */
+.stack__row:last-child {
+  border-bottom: 0;
+}
+
+.reveal--in .stack__row {
+  animation: row-in 460ms var(--ease) forwards;
+  animation-delay: calc(140ms + var(--i) * 55ms);
+}
+
+@keyframes row-in {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.stack__index {
+  flex: none;
+  width: 1.5em;
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.3;
+  transition:
+    opacity 240ms var(--ease),
+    transform 240ms var(--ease);
+}
+
+.stack__name {
+  font-size: var(--fs-body-lg);
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  transition: transform 240ms var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stack__row:hover .stack__index {
+    opacity: 0.85;
+  }
+
+  .stack__row:hover .stack__name {
+    transform: translateX(4px);
+  }
 }
 
 /* --- Headline figures ----------------------------------------------------- */
@@ -655,14 +1393,42 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 14px;
+  gap: 20px;
   flex: 1 1 auto;
   min-height: 0;
 }
 
+.metrics li {
+  position: relative;
+  padding-bottom: 12px;
+}
+
+.metrics__rail {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.22;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  /* Same 1100ms the counter runs for, so the figure and its rule land
+     together instead of one trailing the other. */
+  transition: transform 1100ms var(--ease);
+  transition-delay: calc(var(--i) * 90ms);
+}
+
+.reveal--in .metrics__rail {
+  transform: scaleX(1);
+}
+
 .metrics__value {
   display: block;
-  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.4rem);
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1;
@@ -898,14 +1664,29 @@
 .loyacCard {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: clamp(18px, 3vw, 34px);
   flex: 1 1 auto;
   min-height: 0;
 }
 
 .loyacCard__mark {
   flex: 0 0 auto;
-  width: min(300px, 34%);
+  /* Capped much tighter than it used to be. At 300px the wordmark took half a
+     full-width tile and the citation beside it read as a footnote — on a card
+     whose subject is the citation. */
+  width: min(184px, 24%);
+}
+
+/* Hairline between the mark and the words, so the two read as one lockup
+   rather than two things sharing a box. */
+.loyacCard__rule {
+  flex: none;
+  align-self: stretch;
+  width: 1px;
+  max-height: 96px;
+  margin-block: auto;
+  background: currentColor;
+  opacity: 0.14;
 }
 
 .loyacCard__copy {
@@ -1001,7 +1782,12 @@
   }
 
   .loyacCard__mark {
-    width: min(220px, 68%);
+    width: min(180px, 58%);
+  }
+
+  /* Stacked, a vertical rule has nothing to divide. */
+  .loyacCard__rule {
+    display: none;
   }
 }
 
@@ -1072,31 +1858,6 @@
 
 .chartCard__value {
   font-variant-numeric: tabular-nums;
-}
-
-/* --- Stack chips stagger in ----------------------------------------------- */
-.stack__chip {
-  opacity: 0;
-  transform: translateY(6px);
-}
-
-.reveal--in .stack__chip {
-  animation: chip-in 420ms var(--ease) forwards;
-}
-
-/* Cheap stagger without per-chip inline styles. */
-.stack__chip:nth-child(1) { animation-delay: 80ms; }
-.stack__chip:nth-child(2) { animation-delay: 140ms; }
-.stack__chip:nth-child(3) { animation-delay: 200ms; }
-.stack__chip:nth-child(4) { animation-delay: 260ms; }
-.stack__chip:nth-child(5) { animation-delay: 320ms; }
-.stack__chip:nth-child(6) { animation-delay: 380ms; }
-
-@keyframes chip-in {
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 /* --- Pressable elements --------------------------------------------------- */
@@ -1175,6 +1936,37 @@
   box-shadow: 0 4px 12px -6px rgba(20, 20, 30, 0.35);
 }
 
+/* Hovering opens the folder: the flap tips forward off its bottom edge and the
+   sheets rise out of it, furthest-back first. */
+@media (hover: hover) and (pointer: fine) {
+  .card--folder:hover .macFolder__front {
+    transform: perspective(760px) rotateX(-6deg);
+    /* The tile's lift shadow is disabled below, so the flap grows its own. */
+    box-shadow:
+      inset 0 1px 0 var(--folder-lip),
+      0 -4px 10px -4px var(--folder-shadow),
+      0 16px 26px -16px var(--folder-shadow);
+  }
+
+  .card--folder:hover .macFolder__sheet--1 {
+    transform: translateY(-9px);
+  }
+
+  .card--folder:hover .macFolder__sheet--2 {
+    transform: translateY(-6px);
+  }
+
+  .card--folder:hover .macFolder__sheet--3 {
+    transform: translateY(-3px);
+  }
+}
+
+/* The tile's own lift shadow would draw a rectangle 20px taller than the folder
+   — the tab strip is transparent. The panels carry their own shadows instead. */
+.card--folder.card--lift:hover {
+  box-shadow: none;
+}
+
 .card--folder:hover .pill:nth-child(1) { transform: translateX(3px); }
 .card--folder:hover .pill:nth-child(2) { transform: translateX(6px); }
 .card--folder:hover .pill:nth-child(3) { transform: translateX(9px); }
@@ -1207,8 +1999,171 @@
 
   .mc__area,
   .mc__dot,
-  .stack__chip {
+  .stack__row,
+  .laurel__leaf,
+  .laurel__star {
     opacity: 1;
     transform: none;
   }
+
+  .card__rule,
+  .metrics__rail {
+    transform: scaleX(1);
+  }
+
+  .monogram--draw path {
+    stroke-dashoffset: 0;
+  }
+
+  /* The current and the pad pulses are ambient, not entrance animations —
+     there is no finished state to land in, so they simply do not run. */
+  .circuit__live path {
+    display: none;
+  }
+}
+
+/* --- Pointer spotlight -----------------------------------------------------
+   `is-lit`, `--mx` and `--my` are written by useSpotlight, which runs one
+   delegated listener for the whole grid. Everything about how the light looks
+   is decided here, which is why the dark theme can use a completely different
+   intensity without the JS knowing a theme exists.                           */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle var(--spot-size) at var(--mx, 50%) var(--my, 50%),
+    var(--spot),
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 340ms var(--ease);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.card.is-lit::after {
+  opacity: 1;
+}
+
+/* Card contents sit above the glow. `.card--flush .card__body` is two classes
+   deep, so its `position: absolute` still wins over this. */
+.card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.card--outlined {
+  --spot: var(--spot-outlined);
+}
+
+/* The folder card deliberately overflows its own box for the tab notch, so a
+   glow clipped to `inset: 0` would run past the visible edge. */
+.card--folder::after {
+  display: none;
+}
+
+/* --- Whole-card link -------------------------------------------------------
+   An anchor stretched over the tile. It sits above the card's content but below
+   the expand button, so a card that ever has both keeps the button clickable. */
+.card--linked {
+  cursor: pointer;
+}
+
+.card__link {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+}
+
+/* The focus ring belongs around the whole tile, since the whole tile is the
+   target. `inherit` picks up the card's radius rather than the 4px the global
+   focus style would otherwise apply to a bare link. */
+.card__link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+  border-radius: inherit;
+}
+
+/* Same corner treatment as the case-study control, so "this tile does
+   something" reads the same way wherever it appears. */
+.card__linkGlyph {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  color: currentColor;
+  opacity: 0.4;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  transition:
+    opacity 220ms var(--ease),
+    transform 220ms var(--ease),
+    background-color 220ms var(--ease);
+}
+
+.card--linked:hover .card__linkGlyph,
+.card__link:focus-visible .card__linkGlyph {
+  opacity: 1;
+  transform: translate(1px, -1px);
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+/* Keep the heading clear of the glyph. */
+.card--linked .card__title {
+  padding-right: 30px;
+}
+
+/* --- Expand affordance -----------------------------------------------------
+   Only on cards that have a case study behind them. Visible at low contrast at
+   rest rather than appearing on hover: a control that only exists once the
+   cursor is over it is invisible to anyone reading, and to touch entirely.   */
+.card__expand {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  color: currentColor;
+  opacity: 0.4;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  transition:
+    opacity 220ms var(--ease),
+    transform 220ms var(--ease),
+    background-color 220ms var(--ease);
+}
+
+.card__expand:hover {
+  opacity: 1;
+  transform: scale(1.08);
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.card__expand:active {
+  transform: scale(0.94);
+}
+
+.card--expandable:hover .card__expand {
+  opacity: 0.85;
+}
+
+/* The icon-only control overlaps the pencil glyph some prose cards carry. */
+.card--expandable .card__icon {
+  right: 44px;
+}
+
+/* Prose cards put their heading top-left; keep it clear of the button. */
+.card--expandable .card__title {
+  padding-right: 30px;
 }

@@ -1,4 +1,6 @@
 import Monogram from "./art/Monogram";
+import MacFolder from "./art/MacFolder";
+import LaurelSeal from "./art/LaurelSeal";
 import CircuitArt from "./art/CircuitArt";
 import LoyacLogo from "./art/LoyacLogo";
 import useCountUp from "../hooks/useCountUp";
@@ -40,11 +42,16 @@ export function ArrowLink({ href = "#", children }) {
   );
 }
 
-/** Manila-folder card: a tab notch on top, pills stacked in the corner. */
-export function FolderBody({ pills = [], tabColor }) {
+/**
+ * Section marker, drawn as a macOS folder.
+ *
+ * The folder is the card — art fills the tile edge to edge and the pills sit on
+ * its front panel, which is why this body has no background colour of its own.
+ */
+export function FolderBody({ pills = [] }) {
   return (
     <>
-      <span className="folder__tab" style={{ background: tabColor }} aria-hidden />
+      <MacFolder />
       <div className="folder__pills">
         {pills.map((p) => (
           <span className="pill" key={p}>
@@ -56,13 +63,14 @@ export function FolderBody({ pills = [], tabColor }) {
   );
 }
 
+/** The "what I do" statement. Set large — it is a headline, not a label. */
 export function RoleBody({ title, caption }) {
   return (
     <div className="role">
-      <h3 className="card__title role__title">{title}</h3>
+      <h3 className="role__title">{title}</h3>
       <div className="role__foot">
         <span className="card__caption role__caption">{caption}</span>
-        <Mark size={24} bg="#191932" fg="#e9f58c" />
+        <Mark size={26} />
       </div>
     </div>
   );
@@ -76,6 +84,10 @@ export function ProseBody({ title, text, icon, link }) {
           <PencilIcon />
         </span>
       )}
+      {/* A short rule above the heading. Editorial furniture, but it also gives
+          the eye somewhere to land on a card that is otherwise a wall of text,
+          and it wipes in with the reveal. */}
+      {title && <span className="card__rule" aria-hidden />}
       {title && <h3 className="card__title">{title}</h3>}
       {text && (
         <p className="card__text" style={{ marginTop: title ? 8 : 0 }}>
@@ -98,6 +110,7 @@ export function LoyacBody({ title, text, link }) {
       <div className="loyacCard__mark">
         <LoyacLogo />
       </div>
+      <span className="loyacCard__rule" aria-hidden />
       <div className="loyacCard__copy">
         <h3 className="card__title">{title}</h3>
         {text && <p className="card__text">{text}</p>}
@@ -105,6 +118,47 @@ export function LoyacBody({ title, text, link }) {
           <p className="card__linkRow">
             <ArrowLink href={link.href}>{link.label}</ArrowLink>
           </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The headline award.
+ *
+ * Everything here is doing one job: making a single sentence feel like the
+ * thing it describes. The seal, the light behind it, the foil that crosses the
+ * headline once and the meta row underneath are all deliberately more than a
+ * prose card would carry — this is the one card on the page that earns it.
+ */
+export function AwardBody({ eyebrow, title, text, meta = [] }) {
+  return (
+    <div className="award">
+      <div className="award__sealWrap">
+        {/* Rays and sparkles are painted by CSS on this wrapper; only the seal
+            itself is markup. */}
+        <span className="award__rays" aria-hidden />
+        <LaurelSeal />
+        <span className="award__spark award__spark--1" aria-hidden />
+        <span className="award__spark award__spark--2" aria-hidden />
+        <span className="award__spark award__spark--3" aria-hidden />
+      </div>
+
+      <div className="award__copy">
+        {eyebrow && <p className="award__eyebrow">{eyebrow}</p>}
+        <h3 className="award__title">{title}</h3>
+        {text && <p className="award__text">{text}</p>}
+
+        {meta.length > 0 && (
+          <dl className="award__meta">
+            {meta.map((m) => (
+              <div key={m.label}>
+                <dt>{m.label}</dt>
+                <dd>{m.value}</dd>
+              </div>
+            ))}
+          </dl>
         )}
       </div>
     </div>
@@ -123,7 +177,12 @@ export function MonogramBody({ link }) {
   return (
     <>
       <div className="monogramCard">
-        <Monogram height={56} />
+        {/* Construction guides, the way a mark is presented in a brand manual:
+            baseline, x-height, cap-height and a centre line. Drawn in CSS from
+            gradients, so there is no second SVG to keep aligned. */}
+        <span className="monogramCard__guides" aria-hidden />
+        {/* Writes itself on when the card is revealed. */}
+        <Monogram height={74} draw />
       </div>
       {link && (
         <p className="card__linkRow">
@@ -137,7 +196,9 @@ export function MonogramBody({ link }) {
 export function BadgeBody() {
   return (
     <div className="badgeCard">
-      <DegreeSeal size={124} />
+      {/* Sized to fill its tile; the CSS caps it at the card's inner width, so
+          this is an upper bound rather than a fixed size. */}
+      <DegreeSeal size={200} />
     </div>
   );
 }
@@ -251,29 +312,48 @@ export function LockupBody() {
   );
 }
 
-/** Grouped technology chips. */
+/**
+ * Technologies, as a spec sheet rather than a cloud of chips.
+ *
+ * The chips version huddled everything at the top of the tile and left the
+ * bottom two thirds empty — on six cards. A numbered list with hairline rules
+ * fills whatever height the tile has, reads as an engineer's document instead
+ * of tag soup, and gives every entry something to be hovered.
+ */
 export function StackBody({ title, groups = [] }) {
+  const items = groups.flatMap((g) => g.items);
+  const pad = (n) => String(n).padStart(2, "0");
+
   return (
     <div className="stack">
-      {title && <h3 className="stack__title">{title}</h3>}
-      {groups.map((g, i) => (
-        <ul className="stack__chips" key={i}>
-          {g.items.map((item) => (
-            <li className="stack__chip" key={item}>
-              {item}
-            </li>
-          ))}
-        </ul>
-      ))}
+      <div className="stack__head">
+        {title && <h3 className="stack__title">{title}</h3>}
+        <span className="stack__count" aria-hidden>
+          {pad(items.length)}
+        </span>
+      </div>
+
+      <ul className="stack__list">
+        {items.map((item, i) => (
+          <li className="stack__row" key={item} style={{ "--i": i }}>
+            {/* Decorative: a screen reader should hear the name, not "zero
+                four" before it. */}
+            <span className="stack__index" aria-hidden>
+              {pad(i + 1)}
+            </span>
+            <span className="stack__name">{item}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
 /** A single figure that ticks up to its value once the card is revealed. */
-function Metric({ value, label, active }) {
+function Metric({ value, label, active, index }) {
   const shown = useCountUp(value, active);
   return (
-    <li>
+    <li style={{ "--i": index }}>
       {/* aria-label carries the settled figure so assistive tech never reads a
           mid-animation number. */}
       <span className="metrics__value" aria-label={`${value} ${label}`}>
@@ -282,6 +362,9 @@ function Metric({ value, label, active }) {
       <span className="metrics__label" aria-hidden>
         {label}
       </span>
+      {/* Wipes across as the figure counts, so the number and the rule settle
+          at the same moment. */}
+      <span className="metrics__rail" aria-hidden />
     </li>
   );
 }
@@ -290,8 +373,8 @@ function Metric({ value, label, active }) {
 export function MetricsBody({ metrics = [], active }) {
   return (
     <ul className="metrics">
-      {metrics.map((m) => (
-        <Metric key={m.label} value={m.value} label={m.label} active={active} />
+      {metrics.map((m, i) => (
+        <Metric key={m.label} value={m.value} label={m.label} active={active} index={i} />
       ))}
     </ul>
   );

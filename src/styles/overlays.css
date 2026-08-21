@@ -1,0 +1,778 @@
+/* ==========================================================================
+   Overlays and chrome
+   Command palette, case-study reader, shortcuts sheet, theme switch and the
+   header's reading-progress bar.
+
+   Every dialog here is a native <dialog> opened with showModal(), so none of
+   them declare a z-index: the top layer sits above the entire stacking context
+   by definition, and a z-index race between two overlays cannot happen.
+   ========================================================================== */
+
+/* --- Shared dialog behaviour ---------------------------------------------- */
+.cmdk,
+.sheet,
+.detail {
+  padding: 0;
+  border: 0;
+  background: none;
+  max-width: 100vw;
+  max-height: 100dvh;
+  color: var(--ink);
+  overflow: visible;
+}
+
+.cmdk::backdrop,
+.sheet::backdrop,
+.detail::backdrop {
+  background: var(--scrim);
+  backdrop-filter: blur(3px);
+  animation: scrim-in 200ms var(--ease);
+}
+
+/* `data-closing` is set by useDialog for the length of the exit animation,
+   because close() itself is instantaneous and has no transition to hook. */
+.cmdk[data-closing]::backdrop,
+.sheet[data-closing]::backdrop,
+.detail[data-closing]::backdrop {
+  animation: scrim-out 180ms var(--ease) forwards;
+}
+
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes scrim-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   Command palette
+   ========================================================================== */
+.cmdk {
+  /* Not centred: a search panel pinned to the upper third stays put as results
+     appear, where a vertically centred one slides under the cursor with every
+     keystroke as the list grows and shrinks. */
+  margin: min(12vh, 96px) auto auto;
+  width: min(620px, calc(100vw - 28px));
+}
+
+.cmdk__panel {
+  display: flex;
+  flex-direction: column;
+  max-height: min(560px, 76dvh);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--hairline),
+    0 32px 70px -24px rgba(10, 10, 20, 0.55);
+  overflow: hidden;
+  animation: cmdk-in 220ms var(--ease);
+}
+
+.cmdk[data-closing] .cmdk__panel {
+  animation: cmdk-out 170ms var(--ease) forwards;
+}
+
+@keyframes cmdk-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.985);
+  }
+}
+
+@keyframes cmdk-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.99);
+  }
+}
+
+.cmdk__field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 14px 13px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.cmdk__fieldIcon {
+  display: inline-flex;
+  color: var(--muted);
+}
+
+.cmdk__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  font-size: var(--fs-body-lg);
+  color: var(--ink);
+  background: none;
+  border: 0;
+  outline: none;
+}
+
+.cmdk__input::placeholder {
+  color: var(--muted);
+}
+
+.cmdk__esc,
+.cmdk__hint,
+.cmdk__foot kbd,
+.shortcuts__keys kbd,
+.header__kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.cmdk__list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain; /* don't scroll the page once the list ends */
+  padding: 6px;
+}
+
+.cmdk__group {
+  padding: 10px 8px 5px;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cmdk__item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  /* No transition: at keyboard-repeat speed a fading highlight lags a row or
+     two behind the cursor, which reads as the list being slow. */
+}
+
+.cmdk__item.is-active {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.cmdk__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink-soft);
+}
+
+.cmdk__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+.cmdk__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.cmdk__title {
+  font-size: var(--fs-body-lg);
+  font-weight: 500;
+  color: var(--ink);
+  /* Titles are one line; a wrapping result row makes the list jump as you type. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmdk__sub {
+  font-size: var(--fs-micro);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* <mark> for the matched characters: semantically right, but the browser's
+   yellow highlight is not, so it is restyled to a weight-and-colour emphasis. */
+.cmdk__hit {
+  background: none;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 2px;
+}
+
+.cmdk__go {
+  display: inline-flex;
+  color: var(--muted);
+  opacity: 0;
+}
+
+.cmdk__item.is-active .cmdk__go {
+  opacity: 1;
+}
+
+.cmdk__empty {
+  padding: 30px 16px 34px;
+  text-align: center;
+}
+
+.cmdk__emptyTitle {
+  font-size: var(--fs-body-lg);
+  font-weight: 600;
+}
+
+.cmdk__emptyText {
+  margin-top: 4px;
+  font-size: var(--fs-micro);
+  color: var(--muted);
+}
+
+.cmdk__foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 14px;
+  border-top: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}
+
+.cmdk__legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cmdk__legend--end {
+  margin-left: auto;
+}
+
+.cmdk__kbdWide {
+  padding: 0 5px;
+}
+
+/* ==========================================================================
+   Case-study reader
+   ========================================================================== */
+.detail {
+  margin: auto;
+  width: min(720px, calc(100vw - 28px));
+}
+
+.detail__panel {
+  display: flex;
+  flex-direction: column;
+  max-height: min(860px, 86dvh);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--hairline),
+    0 40px 80px -30px rgba(10, 10, 20, 0.6);
+  overflow: hidden;
+}
+
+/* The opening animation is the shared-element morph from the card that was
+   clicked (see App.jsx) — there is nothing to declare here for it, and adding a
+   keyframe would fight it: the panel is captured as a snapshot, so a CSS
+   animation on it freezes at whatever frame the capture caught.
+
+   Browsers without the View Transitions API get no morph and would otherwise
+   have the dialog appear with no motion at all, so they — and only they — get
+   an ordinary scale-in. */
+@supports not (view-transition-name: none) {
+  .detail__panel {
+    animation: cmdk-in 220ms var(--ease);
+  }
+}
+
+/* Only the exit needs a keyframe in every browser, since close() does not run
+   a transition of its own. */
+.detail[data-closing] .detail__panel {
+  animation: detail-out 210ms var(--ease) forwards;
+}
+
+@keyframes detail-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.detail__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.detail__heading {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.detail__eyebrow {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.detail__title {
+  margin-top: 5px;
+  font-size: clamp(1.25rem, 1rem + 1.1vw, 1.6rem);
+  font-weight: 800;
+  letter-spacing: -0.022em;
+  line-height: 1.15;
+}
+
+.detail__tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.detail__tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  font-size: var(--fs-micro);
+  color: var(--ink-soft);
+  transition:
+    color 180ms var(--ease),
+    background-color 180ms var(--ease);
+}
+
+.detail__tool:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.detail__tool.is-copied {
+  color: #2f7d52;
+}
+
+.detail__tool--icon {
+  padding: 0;
+  width: 30px;
+  justify-content: center;
+}
+
+.detail__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px 20px 28px;
+}
+
+.detail__lede {
+  font-size: clamp(0.9375rem, 0.88rem + 0.3vw, 1.0625rem);
+  line-height: 1.55;
+  color: var(--ink);
+  /* A readable measure regardless of how wide the dialog gets. */
+  max-width: 62ch;
+}
+
+.detail__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+.detail__meta dt {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.detail__meta dd {
+  margin: 3px 0 0;
+  font-size: var(--fs-body-lg);
+  font-weight: 500;
+}
+
+.detail__figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.detail__figures li {
+  padding: 14px 14px 12px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.detail__figure {
+  display: block;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  /* Tabular figures so a column of numbers lines up at the decimal. */
+  font-variant-numeric: tabular-nums;
+}
+
+.detail__figureLabel {
+  display: block;
+  margin-top: 3px;
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.detail__section {
+  margin-top: 26px;
+}
+
+.detail__h {
+  font-size: var(--fs-body-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.detail__p {
+  margin-top: 7px;
+  font-size: var(--fs-body-lg);
+  line-height: 1.62;
+  color: var(--ink-soft);
+  max-width: 68ch;
+}
+
+.detail__bullets {
+  margin-top: 9px;
+  display: grid;
+  gap: 7px;
+  max-width: 68ch;
+}
+
+.detail__bullets li {
+  position: relative;
+  padding-left: 18px;
+  font-size: var(--fs-body-lg);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.detail__bullets li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0.62em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.4;
+}
+
+.detail__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.detail__stack li {
+  padding: 5px 10px;
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.detail__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 26px;
+}
+
+/* A theme swap while a case study is open is a *different* view transition, and
+   during it the panel must not hold a name of its own: named groups render
+   below the opaque incoming root snapshot the theme wipe stacks on top, so the
+   dialog would blink out for the length of the wipe. Dropping the name folds it
+   back into the root snapshot, and it wipes along with the page.
+
+   `!important` because the name is an inline style — see CardDetail.jsx. */
+:root[data-vt="theme"] .detail__panel {
+  view-transition-name: none !important;
+}
+
+/* ==========================================================================
+   Shortcuts sheet
+   ========================================================================== */
+.sheet {
+  margin: auto;
+  width: min(520px, calc(100vw - 28px));
+}
+
+.sheet__panel {
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--hairline),
+    0 34px 70px -28px rgba(10, 10, 20, 0.55);
+  overflow: hidden;
+  animation: cmdk-in 220ms var(--ease);
+}
+
+.sheet[data-closing] .sheet__panel {
+  animation: cmdk-out 170ms var(--ease) forwards;
+}
+
+.sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 14px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.sheet__title {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.sheet__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--muted);
+  transition:
+    color 180ms var(--ease),
+    background-color 180ms var(--ease);
+}
+
+.sheet__close:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.sheet__body {
+  padding: 6px 16px 14px;
+  max-height: 66dvh;
+  overflow-y: auto;
+}
+
+.sheet__foot {
+  padding: 11px 16px 13px;
+  border-top: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+  font-size: var(--fs-caption);
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.shortcuts {
+  padding-block: 12px;
+}
+
+.shortcuts__name {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.shortcuts__list {
+  margin-top: 8px;
+  display: grid;
+  gap: 2px;
+}
+
+.shortcuts__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.shortcuts__keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  /* Fixed column so every description starts on the same line, however many
+     keys the binding needs. */
+  min-width: 92px;
+}
+
+.shortcuts__sep {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.shortcuts__label {
+  margin: 0;
+  font-size: var(--fs-micro);
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   Theme switch
+   ========================================================================== */
+.themeSwitch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+/* One thumb that slides between the three options — the same trick as the
+   section tabs, so the two controls move alike. */
+.themeSwitch__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 24px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  box-shadow:
+    0 1px 2px rgba(10, 10, 20, 0.16),
+    0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent);
+  transform: translateX(calc(var(--thumb, 0) * 26px));
+  transition: transform 320ms var(--ease);
+  pointer-events: none;
+}
+
+.themeSwitch__opt {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  border-radius: var(--r-pill);
+  color: var(--muted);
+  transition: color 200ms var(--ease);
+}
+
+.themeSwitch__opt[aria-checked="true"] {
+  color: var(--ink);
+}
+
+.themeSwitch__opt:hover {
+  color: var(--ink-soft);
+}
+
+/* ==========================================================================
+   Reading progress
+   ========================================================================== */
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  opacity: 0;
+  transition: opacity 260ms var(--ease);
+  pointer-events: none;
+}
+
+.progress--on {
+  opacity: 1;
+}
+
+.progress__fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--c-vermilion),
+    var(--c-periwinkle) 55%,
+    var(--c-forest)
+  );
+  /* scaleX from the left edge: a transform is composited, where animating
+     `width` sixty times a second re-runs layout on every frame. */
+  transform: scaleX(var(--progress, 0));
+  transform-origin: 0 50%;
+}
+
+/* ==========================================================================
+   Narrow screens
+   ========================================================================== */
+@media (max-width: 640px) {
+  .cmdk {
+    margin-top: 8vh;
+  }
+
+  .cmdk__panel {
+    max-height: 80dvh;
+  }
+
+  .detail__head {
+    flex-wrap: wrap;
+  }
+
+  .detail__toolLabel {
+    display: none;
+  }
+
+  .detail__tool {
+    width: 30px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .shortcuts__row {
+    align-items: flex-start;
+  }
+
+  .shortcuts__keys {
+    min-width: 78px;
+  }
+}

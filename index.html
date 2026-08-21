@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Keya Vadgama — designer, artist, writer. Devoted romanticizer of letterforms."
-    />
-    <meta name="theme-color" content="#ffffff" />
+      content="Hussain — computer engineer and software developer. Full-stack web: React interfaces, Node APIs, and the data models underneath." />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)" />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
@@ -17,13 +18,46 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap"
-      rel="stylesheet"
-    />
+      rel="stylesheet" />
 
-    <title>Keya Vadgama — Designer, artist, writer</title>
+    <title>Hussain — Engineer &amp; Developer</title>
+
+    <!--
+      Theme boot. Runs before first paint so the page never flashes the wrong
+      palette: React mounts a frame or two later, which on a dark-mode machine
+      is long enough to see a white page.
+
+      It resolves the *stored preference* down to an explicit `data-theme`
+      attribute. Because the attribute is always concrete, the stylesheet needs
+      one dark block rather than duplicating ~40 tokens across a media query and
+      an attribute selector.
+    -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("hn:theme"); // "light" | "dark" | "system"
+          var pref = stored === "light" || stored === "dark" ? stored : "system";
+          var dark =
+            pref === "dark" ||
+            (pref === "system" &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          var root = document.documentElement;
+          root.dataset.theme = dark ? "dark" : "light";
+          root.dataset.themePref = pref;
+        } catch (e) {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <p style="padding: 40px; text-align: center; font-family: system-ui">
+        This portfolio is a React application and needs JavaScript enabled.
+        You can still reach me at <a href="mailto:hkosaimi@gmail.com">hkosaimi@gmail.com</a>.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

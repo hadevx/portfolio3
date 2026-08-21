@@ -12,6 +12,8 @@
 /* --- Header --------------------------------------------------------------- */
 .header {
   position: sticky;
+  /* Containing block for the progress bar pinned to its bottom edge. */
+  isolation: isolate;
   top: 0;
   z-index: 40;
   background: color-mix(in srgb, var(--bg) 88%, transparent);
@@ -45,6 +47,43 @@
 .header__mark svg {
   height: 20px;
   width: auto;
+}
+
+.header__tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.header__divider {
+  width: 1px;
+  height: 18px;
+  background: var(--hairline);
+}
+
+.header__search {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 8px 0 10px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  font-size: var(--fs-micro);
+  color: var(--muted);
+  transition:
+    color 180ms var(--ease),
+    background-color 180ms var(--ease);
+}
+
+.header__search:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+.header__searchLabel {
+  padding-right: 2px;
 }
 
 .header__contact {
@@ -92,7 +131,12 @@
   padding-block: 52px 34px;
 }
 
+.profile__copy {
+  min-width: 0;
+}
+
 .profile__avatar {
+  position: relative;
   width: 76px;
   height: 76px;
   border-radius: 50%;
@@ -113,15 +157,80 @@
   font-size: var(--fs-body-lg);
   color: var(--ink-soft);
   line-height: 1.5;
+  /* The decode animation swaps characters in place. Reserving two lines of
+     height stops the block — and everything under it — from jumping as one
+     phrase resolves into a longer or shorter one. */
+  min-height: 2.6em;
+}
+
+.profile__scramble {
+  /* Tabular figures and a fixed feature set so the noise glyphs occupy roughly
+     the width of the letters they stand in for. */
+  font-variant-numeric: tabular-nums;
+}
+
+/* The status ring around the avatar, and the matching dot beside the clock. */
+.profile__pulse {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px transparent;
+  transition: box-shadow 400ms var(--ease);
+  pointer-events: none;
+}
+
+.profile__pulse--on {
+  box-shadow: 0 0 0 2px color-mix(in srgb, #2f9e63 70%, transparent);
+  animation: pulse-ring 2.8s var(--ease) infinite;
+}
+
+@keyframes pulse-ring {
+  0%,
+  70%,
+  100% {
+    box-shadow: 0 0 0 2px color-mix(in srgb, #2f9e63 70%, transparent);
+  }
+  35% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, #2f9e63 12%, transparent);
+  }
+}
+
+.profile__meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 9px;
+  font-size: var(--fs-micro);
+  color: var(--muted);
+}
+
+.profile__sep {
+  opacity: 0.5;
+}
+
+.profile__clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.profile__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.profile__dot--on {
+  background: #2f9e63;
 }
 
 .profile__location {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  margin-top: 9px;
-  font-size: var(--fs-micro);
-  color: var(--muted);
 }
 
 /* --- Filter tabs ---------------------------------------------------------- */
@@ -181,11 +290,13 @@
 
 .tabs__tab:hover {
   color: var(--ink);
-  background: #f3f3f5;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
 
 .tabs__tab[aria-selected="true"] {
-  color: #fff;
+  /* The pill is painted in --ink, so its label has to be whatever reads on
+     --ink — which is the page background, not white. */
+  color: var(--on-ink);
 }
 
 .tabs__tab:active {
@@ -350,7 +461,7 @@
   gap: 6px;
   padding: 5px 11px;
   border-radius: var(--r-pill);
-  background: #fff;
+  background: var(--raised);
   font-size: var(--fs-caption);
   font-weight: 600;
   color: var(--ink);
@@ -412,7 +523,7 @@
   padding: 10px 16px;
   border-radius: var(--r-pill);
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
   font-size: var(--fs-micro);
   font-weight: 600;
 }
@@ -432,7 +543,7 @@
   height: 42px;
   border-radius: 50%;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
   opacity: 0;
   transform: translateY(12px) scale(0.9);
   pointer-events: none;
@@ -481,12 +592,31 @@
   margin-bottom: 12px;
 }
 
-.footer__links a {
+.footer__links a,
+.footer__button {
+  font-size: inherit;
+  color: inherit;
   transition: color 180ms var(--ease);
 }
 
-.footer__links a:hover {
+.footer__links a:hover,
+.footer__button:hover {
   color: var(--ink);
+}
+
+/* --- Print sections -------------------------------------------------------
+   Only rendered while printing, when every panel is on the page at once and
+   each needs a heading to tell them apart. */
+.printSection__title {
+  margin-top: 26px;
+  margin-bottom: 12px;
+  font-size: var(--fs-title);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.printSection:first-child .printSection__title {
+  margin-top: 0;
 }
 
 /* ==========================================================================
@@ -566,5 +696,38 @@
 
   .header__contact-label {
     display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  /* First to go: the search button's label and its key hint. The magnifier on
+     its own is still a recognisable target, and the shortcut it advertises is
+     of no use on a device without a keyboard anyway. */
+  .header__searchLabel,
+  .header__kbd,
+  .header__divider {
+    display: none;
+  }
+
+  .header__search {
+    width: 30px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .header__tools {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Below this the address does not fit beside the controls; the copy button
+     keeps working, it just shows the icon alone. */
+  .header__contact-label {
+    display: none;
+  }
+
+  .profile__meta {
+    justify-content: center;
   }
 }

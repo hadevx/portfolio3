@@ -14,9 +14,20 @@
 export const profile = {
   name: "Hussain",
   role: "Computer Engineer · Software Developer",
-  lines: ["Computer engineer, software developer.", "I build things for the web, end to end."],
+  /* Cycled one at a time by the decode animation in the hero (useScramble).
+     Keep them within a few characters of each other — the effect resolves in
+     place, so a line twice the length of its neighbour reflows the block as it
+     lands. */
+  lines: [
+    "Computer engineer, software developer.",
+    "I build things for the web, end to end.",
+    "React interfaces. Node APIs. Schemas.",
+    "Full-stack, from the model to the pixel.",
+  ],
   location: "Remote · open to work",
-  email: "hn98q8@gmail.com",
+  /* IANA zone, not an offset — see useClock for why that distinction matters. */
+  timezone: "Asia/Kuwait",
+  email: "hkosaimi@gmail.com",
   github: "https://github.com/",
 };
 
@@ -90,8 +101,6 @@ const about = [
     w: 3,
     row: 1,
     h: 2,
-    bg: "var(--c-periwinkle)",
-    tabColor: "var(--c-periwinkle-tab)",
     pills: ["About me"],
   },
   {
@@ -151,7 +160,7 @@ const about = [
     row: 3,
     h: 2,
     bg: "var(--c-lime)",
-    link: { label: "Get in touch", href: "mailto:hn98q8@gmail.com" },
+    link: { label: "Get in touch", href: `mailto:${profile.email}` },
   },
   {
     id: "about-values",
@@ -211,7 +220,9 @@ const about = [
     icon: "pencil",
     title: "I write about what I build",
     text: "Notes on the bugs worth remembering and the decisions behind them.",
-    link: { label: "Read the notes", href: "#writing" },
+    /* Two segments open a case study directly rather than just its section —
+       see useHashRoute. */
+    link: { label: "Read a write-up", href: "#achievements/ach-debug" },
   },
 ];
 
@@ -231,8 +242,6 @@ const work = [
     w: 3,
     row: 1,
     h: 2,
-    bg: "var(--c-periwinkle)",
-    tabColor: "var(--c-periwinkle-tab)",
     pills: ["Work", "3 builds", "2025–2026"],
   },
   {
@@ -274,6 +283,42 @@ const work = [
     title: "Commerce Platform",
     text: "Ten themed storefronts on one API and one checkout: a product catalogue with variants, coupons and discounts, delivery zones, and an order pipeline that runs from cart through to fulfilment.",
     caption: "React · Redux Toolkit · Express · MongoDB",
+    detail: {
+      summary:
+        "Ten storefronts that look nothing alike, running on one API, one checkout and one deployment. The differences between them are data, not forks.",
+      role: "Sole engineer — schema through storefront",
+      period: "2025 – 2026",
+      scope: "10 storefronts · 1 checkout · 1 API",
+      metrics: [
+        { value: "10", label: "storefronts on one deployment" },
+        { value: "1", label: "checkout implementation" },
+        { value: "60+", label: "REST endpoints behind them" },
+      ],
+      sections: [
+        {
+          h: "The problem with ten shops",
+          p: "The obvious build is ten projects sharing a component library. That version works for about a month: the tenth shop needs a field the first nine do not have, someone patches checkout in one repo, and now there are ten subtly different checkouts to keep correct. So the storefront became one application that reads its identity — theme, catalogue, delivery rules, copy — at runtime.",
+        },
+        {
+          h: "What is actually different per shop",
+          list: [
+            "A theme record: palette, typography scale, hero treatment.",
+            "A catalogue scoped by store, with variants priced per store.",
+            "Delivery zones and fees, since a shop two governorates away cannot inherit the first one’s rates.",
+            "Coupons, scoped so a code from one storefront cannot be spent in another.",
+          ],
+        },
+        {
+          h: "The order pipeline",
+          p: "Cart, address, delivery window, payment, fulfilment. Each step is a state on the order rather than a screen in a wizard, so an order abandoned at the address step is a real record an operator can see — not a gap in the funnel with nothing behind it. Cancellation is a transition with its own guard, which is what keeps a delivered order from being cancelled out from under the driver.",
+        },
+        {
+          h: "What I would change",
+          p: "Variant pricing is denormalised onto the product for read speed and reconciled on write. It is fast and it is fiddly; a materialised view would have been the calmer choice once the catalogue passed a few thousand rows.",
+        },
+      ],
+      stack: ["React 19", "Redux Toolkit", "Vite", "Express", "MongoDB", "Mongoose", "JWT"],
+    },
   },
   {
     id: "work-phone",
@@ -309,6 +354,40 @@ const work = [
     title: "Admin Dashboard",
     text: "The screen the shop is actually run from. Sortable, selectable tables with bulk actions, six light and dark themes, and the loading, empty and error states a real operator hits.",
     caption: "React · Vite · Tailwind",
+    detail: {
+      summary:
+        "An internal tool someone stares at for eight hours a day. That constraint drove almost every decision in it — density, keyboard access, and never leaving the operator guessing what the screen is doing.",
+      role: "Sole engineer",
+      period: "2025 – 2026",
+      scope: "Orders, catalogue, customers, coupons",
+      metrics: [
+        { value: "6", label: "light and dark themes" },
+        { value: "4", label: "states rendered per view" },
+      ],
+      sections: [
+        {
+          h: "Every view has four states, not one",
+          p: "Loading, empty, error, and content. The empty state is the one that gets skipped, and it is the one a new operator sees first — a table that renders nothing on their first day looks broken rather than new. Each one is written, not inherited from a spinner wrapper.",
+        },
+        {
+          h: "Tables that can be driven from the keyboard",
+          list: [
+            "Column headers are buttons: sort direction is announced, not just drawn as an arrow.",
+            "Selection is a roving focus with shift-range support, so a bulk action does not need a mouse.",
+            "Bulk actions confirm with the count and the operation, because cancelling forty orders and cancelling one should not look alike.",
+          ],
+        },
+        {
+          h: "Six themes, one token layer",
+          p: "The themes are token sets, not stylesheets. A theme swaps around forty custom properties; nothing in the component tree knows which one is active. That is also why adding a seventh took an afternoon rather than a sprint.",
+        },
+        {
+          h: "The bug worth remembering",
+          p: "A single stale 401 on any background request tore the admin session down, so an operator could be logged out mid-edit by a poll they never saw. The fix was to stop treating every 401 as a session death: only the refresh endpoint’s rejection ends a session, and everything else retries once behind it.",
+        },
+      ],
+      stack: ["React", "Vite", "Tailwind", "Recharts", "React Router"],
+    },
   },
   {
     id: "work-table",
@@ -354,6 +433,40 @@ const work = [
     title: "API & Data",
     text: "JWT sessions, roles read from the database rather than the token, and schemas that validate before anything is written.",
     caption: "Node · Express · Mongoose",
+    detail: {
+      summary:
+        "One API behind every storefront and the dashboard. Roughly sixty endpoints, all of them assuming the caller is lying about who they are until the database says otherwise.",
+      role: "Sole engineer",
+      period: "2025 – 2026",
+      scope: "60+ endpoints · role-based access",
+      metrics: [
+        { value: "60+", label: "REST endpoints" },
+        { value: "12", label: "apps in the monorepo" },
+      ],
+      sections: [
+        {
+          h: "Roles come from the database, not the token",
+          p: "A JWT is a snapshot of who you were when it was issued. Reading the role out of its claims means a demoted admin keeps admin rights until their token expires, and a blocked account keeps shopping. The token proves identity; every authorisation check re-reads the account. It costs a lookup per request and removes an entire class of bug.",
+        },
+        {
+          h: "Validation happens before the write, not after",
+          list: [
+            "Schema-level validation on the model, so a bad document cannot be written by any path.",
+            "Request validation at the edge, so the caller gets a useful 400 instead of a 500 from the driver.",
+            "Both, deliberately — the edge is for error messages, the schema is for guarantees.",
+          ],
+        },
+        {
+          h: "Guarded destructive routes",
+          p: "Deleting a category with products under it is not a delete; it is a decision about what happens to those products. Routes like that refuse rather than cascade, and return what is blocking them, so the caller can act on it.",
+        },
+        {
+          h: "The bug worth remembering",
+          p: "A blocked account could still sign in: the block was checked on the routes but not on the login path itself, so the account got a valid token and only hit the wall later. Fixed where sessions are minted rather than at each of the places it surfaced.",
+        },
+      ],
+      stack: ["Node", "Express", "MongoDB", "Mongoose", "JWT", "Postman"],
+    },
   },
   {
     id: "work-endpoints",
@@ -384,8 +497,6 @@ const achievements = [
     w: 3,
     row: 1,
     h: 2,
-    bg: "var(--c-periwinkle)",
-    tabColor: "var(--c-periwinkle-tab)",
     pills: ["Achievements", "Scholarship", "Milestones"],
   },
   {
@@ -397,7 +508,7 @@ const achievements = [
     h: 2,
     bg: "var(--c-lime)",
     title: "The things I'd put on a first page.",
-    text: "A scholarship that paid for the degree, a degree that taught me to think in systems, and a platform I built at every layer of the stack.",
+    text: "A scholarship that paid for the degree, a degree that ended in a best-project award, and a platform I built at every layer of the stack.",
     caption: "Overview",
   },
   {
@@ -413,7 +524,50 @@ const achievements = [
     image: `${import.meta.env.BASE_URL}logo.jpg`,
     title: "B.Sc. Computer Engineering",
     school: "American University of Kuwait",
-    caption: "Graduated",
+    /* `href` makes the whole tile a link; see Card.jsx. */
+    href: "https://www.auk.edu.kw/media-hub/news/auk-graduates-class-of-2025",
+    hrefLabel:
+      "B.Sc. Computer Engineering, American University of Kuwait — read AUK's class of 2025 announcement (opens in a new tab)",
+    caption: "Graduated · Class of 2025",
+  },
+  {
+    id: "ach-award",
+    /* Its own card kind, not a prose card with a colour: this is the headline
+       of the section and the only card on the page built to carry one. */
+    kind: "award",
+    col: 1,
+    w: 12,
+    row: 3,
+    h: 3,
+    onDark: true,
+    eyebrow: "Award · Graduating class",
+    meta: [
+      { label: "Institution", value: "American University of Kuwait" },
+      { label: "Programme", value: "B.Sc. Computer Engineering" },
+      { label: "Standing", value: "First in class" },
+    ],
+    title: "Best Graduation Project",
+    /* ── EDIT ME ── Name the project and the year if you want them on the
+       page; as written the line stands on its own without either. */
+    text: "My final-year project was named the best in my graduating class at the American University of Kuwait.",
+    /* No caption: the eyebrow above the title already says what this is, and a
+       second label at the foot only pushed the composition off centre. */
+    detail: {
+      summary:
+        "Named best graduation project of my class at the American University of Kuwait — judged on the engineering, the demonstration, and the defence of the decisions behind it.",
+      role: "Project lead",
+      scope: "Final-year capstone",
+      sections: [
+        {
+          h: "What was being judged",
+          p: "Not the demo. The panel spent most of its time on why each decision was made and what the alternatives cost — which is the part of engineering that does not photograph well and matters most.",
+        },
+        {
+          h: "What I took from it",
+          p: "That a system you can explain end to end beats a bigger one you can only demonstrate. Everything since has been built the same way: no layer I only half understand.",
+        },
+      ],
+    },
   },
   {
     id: "ach-loyac",
@@ -422,19 +576,34 @@ const achievements = [
     w: 8,
     /* The mark sits beside the citation, so this card wants width rather than
        height — at h:3 the logo floats in a half-empty box. */
-    row: 3,
+    row: 6,
     h: 2,
     outlined: true,
     title: "LOYAC Scholarship",
     text: "Recipient of the LOYAC scholarship — support from the Lothan Youth Achievement Center that backed my computer engineering studies.",
     caption: "Scholarship · LOYAC",
+    detail: {
+      summary:
+        "The Lothan Youth Achievement Center backed my computer engineering degree. It is the reason there was a degree to finish.",
+      scope: "Undergraduate scholarship",
+      sections: [
+        {
+          h: "What it covered",
+          p: "Tuition support across my computer engineering studies at the American University of Kuwait, through LOYAC’s education programme.",
+        },
+        {
+          h: "Why it is on this page",
+          p: "A portfolio is usually a list of things you did on your own. This one was not, and leaving it off would be a tidier story than the true one.",
+        },
+      ],
+    },
   },
   {
     id: "ach-metrics",
     kind: "metrics",
     col: 9,
     w: 4,
-    row: 3,
+    row: 6,
     h: 2,
     outlined: true,
     metrics: [
@@ -448,7 +617,7 @@ const achievements = [
     kind: "prose",
     col: 1,
     w: 4,
-    row: 5,
+    row: 8,
     h: 2,
     bg: "var(--c-vermilion)",
     onDark: true,
@@ -460,19 +629,37 @@ const achievements = [
     kind: "prose",
     col: 5,
     w: 4,
-    row: 5,
+    row: 8,
     h: 2,
     bg: "var(--c-forest)",
     onDark: true,
     title: "Bugs closed at the cause",
     text: "An admin session that dropped on a single stale 401. A blocked account that could still sign in. Both fixed in the layer that owned them, not where they surfaced.",
+    detail: {
+      summary:
+        "Two bugs I keep coming back to, because both had an obvious fix at the place they showed up and a correct fix one layer down.",
+      sections: [
+        {
+          h: "The session that dropped on a stale 401",
+          p: "Symptom: admins were being logged out mid-edit, seemingly at random. The obvious fix is to stop logging out on 401. The actual cause was treating every 401 as proof the session had ended — including one from a background poll holding a token that had simply raced a refresh. Only the refresh endpoint can end a session now; everything else queues behind one refresh and retries once.",
+        },
+        {
+          h: "The blocked account that could still sign in",
+          p: "Symptom: a blocked customer still reached the storefront. The obvious fix is another guard on the storefront routes. The actual cause was that blocking was enforced everywhere except where tokens are minted, so the account was issued a perfectly valid session. One check, in the one place sessions are created.",
+        },
+        {
+          h: "The pattern",
+          p: "Both fixes are two lines. Finding which two lines took a day each. The tell in both cases was the same: the symptom appeared in several unrelated places at once, which almost always means the fix belongs somewhere none of them are.",
+        },
+      ],
+    },
   },
   {
     id: "ach-a11y",
     kind: "prose",
     col: 9,
     w: 4,
-    row: 5,
+    row: 8,
     h: 2,
     bg: "var(--c-navy)",
     onDark: true,
@@ -493,8 +680,6 @@ const toolbox = [
     w: 3,
     row: 1,
     h: 2,
-    bg: "var(--c-periwinkle)",
-    tabColor: "var(--c-periwinkle-tab)",
     pills: ["Toolbox"],
   },
   {
@@ -573,7 +758,7 @@ const toolbox = [
     outlined: true,
     title: "Open to work",
     text: "Looking for full-stack or front-end engineering roles. The fastest way to reach me is email — I answer everything.",
-    link: { label: "hn98q8@gmail.com", href: "mailto:hn98q8@gmail.com" },
+    link: { label: profile.email, href: `mailto:${profile.email}` },
   },
 ];
 
