@@ -25,6 +25,7 @@ const KIND_TERMS = {
   templates: "features catalogue coupons delivery customers",
   code: "code snippet source",
   degree: "degree university graduation education auk class of 2025 ceremony",
+  site: "live site deployed website url visit launched production",
   award: "award prize best graduation project first in class honour",
   loyac: "loyac scholarship award funding",
   metrics: "numbers metrics stats figures",
@@ -77,6 +78,9 @@ export function buildIndex() {
       if (DECORATIVE.has(card.kind)) continue;
 
       const chips = card.groups?.flatMap((g) => g.items) ?? [];
+      // A live project carries its domain and feature tags; both are things a
+      // visitor might type.
+      const site = card.site ? [card.site.domain, ...(card.site.tags ?? [])] : [];
 
       entries.push({
         id: `card:${card.id}`,
@@ -87,7 +91,7 @@ export function buildIndex() {
         title: labelFor(card),
         subtitle: card.caption && card.caption !== card.title ? card.caption : tabLabel,
         body: clip(card.text || card.detail?.summary || chips.join(" · "), 120),
-        keywords: [KIND_TERMS[card.kind] ?? card.kind, ...chips].join(" "),
+        keywords: [KIND_TERMS[card.kind] ?? card.kind, ...chips, ...site].join(" "),
         // A card with a written case study is a better destination than one
         // that only has a caption.
         boost: card.detail ? 12 : 0,

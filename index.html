@@ -10,7 +10,7 @@
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)" />
 
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- <link rel="icon" href="/favicon.svg" type="image/svg+xml" /> -->
 
     <!-- Inter is the closest widely-available match to the reference's grotesk.
          Loaded with a system fallback so the page still renders offline. -->
@@ -39,8 +39,7 @@
           var pref = stored === "light" || stored === "dark" ? stored : "system";
           var dark =
             pref === "dark" ||
-            (pref === "system" &&
-              window.matchMedia("(prefers-color-scheme: dark)").matches);
+            (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
           var root = document.documentElement;
           root.dataset.theme = dark ? "dark" : "light";
           root.dataset.themePref = pref;
@@ -54,8 +53,8 @@
     <div id="root"></div>
     <noscript>
       <p style="padding: 40px; text-align: center; font-family: system-ui">
-        This portfolio is a React application and needs JavaScript enabled.
-        You can still reach me at <a href="mailto:hkosaimi@gmail.com">hkosaimi@gmail.com</a>.
+        This portfolio is a React application and needs JavaScript enabled. You can still reach me
+        at <a href="mailto:hkosaimi@gmail.com">hkosaimi@gmail.com</a>.
       </p>
     </noscript>
     <script type="module" src="/src/main.jsx"></script>

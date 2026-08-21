@@ -165,6 +165,45 @@ export function AwardBody({ eyebrow, title, text, meta = [] }) {
   );
 }
 
+/**
+ * A live project, shown as the device it runs on.
+ *
+ * Nothing but the mockup: no name, no description, no label over the screen.
+ * The screenshot is the whole statement, and a caption would only say in words
+ * what the picture already says. The site's name still lives on the card record
+ * for the palette to search and for the button's accessible name — it is
+ * unlabelled to look at, not to a screen reader.
+ *
+ * The screen carries the capture's exact aspect (iPad Pro 11" landscape, which
+ * is what `npm run shots` captures at), so the page fills the bezel with nothing
+ * cropped. The bezel is sized in percentages of the device's own width, so the
+ * proportions hold at any tile size.
+ */
+export function SiteBody({ site }) {
+  if (!site) return null;
+
+  return (
+    <div className="ipadWrap">
+      <div className="ipad">
+        <span className="ipad__camera" aria-hidden />
+        <div className="ipad__screen">
+          <img
+            className="ipad__shot"
+            src={`${import.meta.env.BASE_URL}${site.shot}`}
+            /* Empty alt: the button wrapping this tile is already named for the
+               site, so describing the picture as well says it twice. */
+            alt=""
+            loading="lazy"
+            decoding="async"
+            width="1194"
+            height="834"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function CircuitBody() {
   return (
     <div className="fillArt">

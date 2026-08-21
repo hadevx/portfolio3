@@ -202,6 +202,16 @@ export function CommandIcon({ size = 12 }) {
   );
 }
 
+/** Play-in-a-frame: "run this here". */
+export function PlayIcon({ size = 12 }) {
+  return (
+    <svg {...base} width={size} height={size}>
+      <rect x="1.8" y="2.8" width="12.4" height="10.4" rx="2" />
+      <path d="M6.6 6.2 10 8l-3.4 1.8Z" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function LayersIcon({ size = 14 }) {
   return (
     <svg {...base} width={size} height={size}>

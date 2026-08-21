@@ -8,6 +8,7 @@ import Card from "./components/Card";
 import BackToTop from "./components/BackToTop";
 import CommandPalette from "./components/CommandPalette";
 import CardDetail from "./components/CardDetail";
+import SitePreview from "./components/SitePreview";
 import ShortcutsDialog from "./components/ShortcutsDialog";
 import {
   GithubIcon,
@@ -142,10 +143,22 @@ export default function App() {
   /* Case studies                                                            */
   /* ---------------------------------------------------------------------- */
 
-  const detailCard = useMemo(() => {
+  /**
+   * The card the URL is pointing at, if it has something to open. Two kinds
+   * qualify — a written case study, and a live project — and they open
+   * different things, so the route resolves the card and the render decides.
+   */
+  const routeCard = useMemo(() => {
     if (!route.card) return null;
-    return (panels[active] ?? []).find((c) => c.id === route.card && c.detail) ?? null;
+    return (
+      (panels[active] ?? []).find(
+        (c) => c.id === route.card && (c.detail || c.site),
+      ) ?? null
+    );
   }, [route.card, active]);
+
+  const detailCard = routeCard?.detail ? routeCard : null;
+  const previewCard = routeCard?.site ? routeCard : null;
 
   // Keep the last card mounted while the dialog plays its exit animation —
   // otherwise closing blanks the panel out a beat before it shrinks away.
@@ -153,6 +166,11 @@ export default function App() {
   useEffect(() => {
     if (detailCard) setLingering(detailCard);
   }, [detailCard]);
+
+  const [lingeringSite, setLingeringSite] = useState(null);
+  useEffect(() => {
+    if (previewCard) setLingeringSite(previewCard);
+  }, [previewCard]);
 
   /**
    * Open a case study as a shared-element morph.
@@ -204,6 +222,8 @@ export default function App() {
     () => navigate({ tab: active, card: null }, { replace: true }),
     [active, navigate],
   );
+
+  const shownSite = previewCard ?? lingeringSite;
 
   /* ---------------------------------------------------------------------- */
   /* Printing                                                                */
@@ -471,6 +491,12 @@ export default function App() {
         onClose={() => setPaletteOpen(false)}
         onNavigate={onPaletteNavigate}
         actions={actions}
+      />
+
+      <SitePreview
+        site={shownSite?.site}
+        open={Boolean(previewCard)}
+        onClose={closeDetail}
       />
 
       <CardDetail

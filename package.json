@@ -8,6 +8,7 @@
     "build": "vite build",
     "lint": "oxlint",
     "check": "node scripts/check-search.mjs",
+    "shots": "node scripts/capture-shots.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

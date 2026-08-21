@@ -2064,6 +2064,161 @@
   display: none;
 }
 
+/* --- Live project ----------------------------------------------------------
+   An iPad, and nothing else. The tile carries no background, no outline and no
+   caption: the device is the card.
+
+   Proportions come from the device's own width — a percentage `padding`
+   resolves against width on every side — so the bezel stays in proportion at
+   any tile size instead of being a fixed number that looks chunky on a phone
+   and hairline on a wide screen.                                             */
+.card--site {
+  background: transparent;
+  padding: 10px;
+}
+
+.ipadWrap {
+  display: grid;
+  place-items: center;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.ipad {
+  position: relative;
+  width: 100%;
+  /* 3.4% top and bottom, 4.6% left and right — an iPad's short-edge bezels are
+     the wider pair in landscape, which is where the camera sits. */
+  padding: 3.4% 4.6%;
+  border-radius: 20px;
+  background: linear-gradient(160deg, var(--ipad-body-top), var(--ipad-body-bottom));
+  box-shadow:
+    /* A hairline of reflected light around the edge, then the shadow it casts. */
+    inset 0 0 0 1px var(--ipad-rim),
+    0 18px 34px -18px rgba(10, 10, 20, 0.55);
+  transition:
+    transform 460ms var(--ease),
+    box-shadow 460ms var(--ease);
+}
+
+.ipad__camera {
+  position: absolute;
+  left: 1.8%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: #0d0d10;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.22);
+}
+
+.ipad__screen {
+  /* The capture's exact viewport, so the page fills the bezel with nothing
+     cropped — see the note in scripts/capture-shots.mjs. */
+  aspect-ratio: 1194 / 834;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.ipad__shot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Lifts off the page on hover, the way a product shot does. */
+@media (hover: hover) and (pointer: fine) {
+  .card--site:hover .ipad {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 0 0 1px var(--ipad-rim),
+      0 26px 44px -20px rgba(10, 10, 20, 0.62);
+  }
+}
+
+/* The tile's own lift would move the card box, which is transparent — the
+   device carries the motion instead. */
+.card--site.card--lift:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* No pointer glow either: there is no card surface for it to fall on. */
+.card--site::after {
+  display: none;
+}
+
+/* --- Live-project control --------------------------------------------------
+   One button over the whole tile. The cue is a glyph, not a word: on a tile
+   that is nothing but a device, a worded badge was the only thing on screen
+   that wasn't the product.                                                   */
+.card__preview {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+.card__preview:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+  border-radius: 20px;
+}
+
+.card__previewCue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  /*
+   * Fixed dark fill with a light ring, not theme tokens.
+   *
+   * What sits behind this is a screenshot of somebody else's site, and it can
+   * be any colour — a themed cue disappeared entirely on the one project with
+   * a dark hero. The dark disc carries it over pale pages, the light ring
+   * carries it over dark ones, so neither can swallow it.
+   */
+  background: rgba(14, 14, 20, 0.72);
+  color: #fff;
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 0 0 1.5px rgba(255, 255, 255, 0.6),
+    0 6px 18px -8px rgba(0, 0, 0, 0.75);
+  /*
+   * Faint at rest rather than absent.
+   *
+   * A cue that only exists under the cursor never appears at all on touch,
+   * which would leave a tile whose entire purpose is "tap me" with nothing
+   * saying so. Hover and focus just bring it up to full.
+   */
+  opacity: 0.55;
+  transform: scale(0.9);
+  transition:
+    opacity 300ms var(--ease),
+    transform 300ms var(--ease);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card--previewable:hover .card__previewCue {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.card__preview:focus-visible .card__previewCue {
+  opacity: 1;
+  transform: scale(1);
+}
+
 /* --- Whole-card link -------------------------------------------------------
    An anchor stretched over the tile. It sits above the card's content but below
    the expand button, so a card that ever has both keeps the button clickable. */

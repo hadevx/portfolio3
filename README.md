@@ -46,6 +46,7 @@ npm run build
 npm run preview
 npm run lint
 npm run check    # assertions for the search matcher and index
+npm run shots    # re-capture the live-project screenshots
 ```
 
 ## Structure
@@ -91,6 +92,8 @@ src/
     └── overlays.css        palette, case study, shortcuts, theme switch
 
 scripts/check-search.mjs    assertions for the matcher and the derived index
+scripts/capture-shots.mjs   screenshots for the live-project cards
+public/shots/               …where they land
 ```
 
 ## Layout
@@ -152,6 +155,85 @@ Two details worth keeping:
   `getBoundingClientRect()` per frame is thirty forced layouts. The rect is
   cached while the pointer stays on a card, so tracking across one costs no
   layout at all.
+
+## Live projects
+
+Deployed sites get their own card kind: an iPad, and nothing else. No name, no
+description, no label over the screen — the screenshot is the whole statement,
+and a caption would only say in words what the picture already says. The tile
+carries no background or outline either; the device *is* the card.
+
+Unlabelled to look at is not unlabelled to a screen reader. Each site's name and
+blurb stay on the card record, where the command palette searches them and the
+button takes its accessible name from them — "discover kuwait", "auknotes.com"
+and "interactive map" all still find the right tile.
+
+Bezel proportions come from the device's own width (a percentage `padding`
+resolves against width on every side), so they hold at any tile size rather than
+looking chunky on a phone and hairline on a wide screen. The screen carries the
+capture's exact aspect ratio, so the page fills it with nothing cropped.
+
+Two bands. The first is standalone products; the second is three of the ten
+shops running on the commerce platform — different catalogue, different theme,
+different delivery rules, one API and one checkout underneath. Opening three
+visibly different storefronts is the difference between *claiming* that and
+*showing* it, which is why they get their own row rather than being mixed in.
+A site's `group` decides which band it lands in.
+
+`npm run shots` captures the previews into `public/shots`, at **1194×834 — iPad
+Pro 11" in landscape**. Not an arbitrary crop: the cards present these inside an
+iPad, so capturing at the device's real viewport means the screen fills the
+bezel exactly and the sites lay themselves out the way they actually would on
+that device. The script reads `liveSites` from `content.js`, so adding a project
+is all it takes to have it captured — there is no second list of URLs to keep in
+step. Pass a filter to re-capture one: `npm run shots -- verso`.
+
+It drives Chrome over the **DevTools protocol** rather than the `--screenshot`
+flag, for two reasons the flag cannot cover. The first is JPEG: PNG is the wrong
+codec for a photograph, and the two storefronts full of product shots came out
+at ~345 KB each as PNG against ~85 KB as quality-82 JPEG — the six together went
+from 1.1 MB to 444 KB. The second is knowing when a page is actually ready;
+`--virtual-time-budget` is a guess, `Page.loadEventFired` plus a settle delay is
+an answer, and every one of these sites renders on the client. No dependency
+either way: Node 22 ships a global `WebSocket`, and Chrome speaks the protocol
+over one.
+
+**The grid gets pictures; the dialog gets the real thing.** Thumbnails are
+static images — three live third-party page loads sitting in the grid is exactly
+what makes a portfolio feel heavy, and at ~100 KB each, lazy-loaded, a picture
+costs less than one embed would. The iframe is only mounted while the preview
+dialog is open.
+
+Clicking a project opens it **running inside the page**. The site loads for real
+in an iframe at a chosen viewport width and is scaled to fit — the same trick a
+browser's device toolbar uses: render at the logical size, then `transform:
+scale()` the result. Switching to Phone gives the site a genuine 390px viewport,
+so its own media queries fire and you are looking at its real mobile layout
+rather than a squashed desktop one.
+
+Two details that took a screenshot to get right:
+
+- A transform changes pixels but not layout. The scaler still *occupies* its
+  full 1440×900, so it needs a wrapper sized to the scaled result — otherwise it
+  overflows the dialog and the centring has nothing real to centre.
+- The cue over the screen is a glyph, never a word, and its colours are fixed
+  rather than themed. What sits behind it is a screenshot of somebody else's
+  site and can be any colour — a themed cue disappeared entirely on the one
+  project with a dark hero. A dark disc carries it over pale pages, a light ring
+  carries it over dark ones. It is faint at rest rather than absent, because a
+  hover-only affordance never appears at all on a phone — which would leave a
+  tile whose whole purpose is "tap me" with nothing saying so.
+
+The frame is sandboxed without `allow-top-navigation`, so a framed page cannot
+navigate the portfolio out from under the visitor. A site that refuses to be
+framed still fires `onLoad` — with a browser error page we cannot read across
+origins — so there is no reliable way to detect the refusal. Rather than
+claiming what went wrong, a timer offers the way out.
+
+The window's viewport carries the capture's exact `aspect-ratio`, so the
+thumbnail is never cropped. Letting it flex to fill the tile instead meant
+`object-fit: cover` trimming the sides, which cut the headline clean off one of
+the sites. A thumbnail that lies about the layout is worse than a shorter card.
 
 ## The folder card
 

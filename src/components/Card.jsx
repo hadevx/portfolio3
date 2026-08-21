@@ -1,6 +1,6 @@
 import useReveal from "../hooks/useReveal";
 import useParallax from "../hooks/useParallax";
-import { ArrowUpRight, ExpandIcon } from "./art/Icons";
+import { ArrowUpRight, ExpandIcon, PlayIcon } from "./art/Icons";
 import {
   ArrowLink,
   AwardBody,
@@ -20,6 +20,7 @@ import {
   PhoneBody,
   ProseBody,
   RoleBody,
+  SiteBody,
   StackBody,
   StickersBody,
   TableBody,
@@ -47,6 +48,7 @@ const FULL_WIDTH_ON_PHONE = new Set([
   "loyac",
   "degree",
   "award",
+  "site",
 ]);
 
 /** Cards whose artwork runs to the edge. */
@@ -71,8 +73,12 @@ export default function Card({ card, index = 0, copied, onCopy, onExpand, morphi
   const [ref, shown] = useReveal();
   const parallaxRef = useParallax();
   const { md, sm } = responsiveSpans(card.w, card.kind);
+  // A live project opens a running copy of itself; a case study opens prose.
+  // Both go through `onExpand`, which routes on which field the card carries.
+  const previewable = Boolean(card.site) && typeof onExpand === "function";
   const expandable = Boolean(card.detail) && typeof onExpand === "function";
-  const linked = Boolean(card.href);
+  // A plain whole-tile link, for cards that really do just go somewhere.
+  const linked = Boolean(card.href) && !previewable;
 
   const classes = [
     "card",
@@ -83,6 +89,7 @@ export default function Card({ card, index = 0, copied, onCopy, onExpand, morphi
     PARALLAX.has(card.kind) && "card--parallax",
     "card--lift",
     expandable && "card--expandable",
+    previewable && "card--previewable",
     linked && "card--linked",
     "reveal",
     shown && "reveal--in",
@@ -158,6 +165,30 @@ export default function Card({ card, index = 0, copied, onCopy, onExpand, morphi
         </a>
       )}
 
+      {/*
+        A live project gets two controls, not one: the tile opens the site
+        running inside this page, and the corner link goes to the real thing in
+        a new tab. Two jobs, two named controls — one control that guessed which
+        you meant would be wrong half the time.
+
+        The button is a sibling of the link rather than its parent: a link
+        nested inside a button is invalid, and browsers disagree about which one
+        a click belongs to.
+      */}
+      {previewable && (
+        <button
+          type="button"
+          className="card__preview"
+          onClick={() => onExpand(card)}
+          aria-label={`Open ${card.site.name} — a live preview of ${card.site.domain}`}>
+          {/* Icon only, and it lives over the screen. The mockup is the card;
+              a worded badge on top of it was the one thing spoiling that. */}
+          <span className="card__previewCue" aria-hidden>
+            <PlayIcon size={15} />
+          </span>
+        </button>
+      )}
+
       {/* Only cards with a written case study behind them offer to open one.
           Always in the tab order — revealing the control on hover alone would
           hide the deepest content on the page from anyone on a keyboard. */}
@@ -193,6 +224,8 @@ function renderBody(card, { copied, onCopy, shown }) {
           meta={card.meta}
         />
       );
+    case "site":
+      return <SiteBody site={card.site} />;
     case "circuit":
       return <CircuitBody />;
     case "loyac":

@@ -11,7 +11,8 @@
 /* --- Shared dialog behaviour ---------------------------------------------- */
 .cmdk,
 .sheet,
-.detail {
+.detail,
+.preview {
   padding: 0;
   border: 0;
   background: none;
@@ -23,7 +24,8 @@
 
 .cmdk::backdrop,
 .sheet::backdrop,
-.detail::backdrop {
+.detail::backdrop,
+.preview::backdrop {
   background: var(--scrim);
   backdrop-filter: blur(3px);
   animation: scrim-in 200ms var(--ease);
@@ -33,7 +35,8 @@
    because close() itself is instantaneous and has no transition to hook. */
 .cmdk[data-closing]::backdrop,
 .sheet[data-closing]::backdrop,
-.detail[data-closing]::backdrop {
+.detail[data-closing]::backdrop,
+.preview[data-closing]::backdrop {
   animation: scrim-out 180ms var(--ease) forwards;
 }
 
@@ -538,6 +541,264 @@
    `!important` because the name is an inline style — see CardDetail.jsx. */
 :root[data-vt="theme"] .detail__panel {
   view-transition-name: none !important;
+}
+
+/* ==========================================================================
+   Live preview
+   The site itself, running in an iframe at a chosen viewport width and scaled
+   to fit — the same idea as a browser's device toolbar.
+   ========================================================================== */
+.preview {
+  margin: auto;
+  width: min(1240px, calc(100vw - 24px));
+}
+
+.preview__panel {
+  display: flex;
+  flex-direction: column;
+  height: min(880px, 92dvh);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--hairline),
+    0 40px 80px -30px rgba(10, 10, 20, 0.62);
+  overflow: hidden;
+  animation: cmdk-in 240ms var(--ease);
+}
+
+.preview[data-closing] .preview__panel {
+  animation: cmdk-out 200ms var(--ease) forwards;
+}
+
+/* --- Browser chrome --- */
+.preview__chrome {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--ink) 4%, var(--surface));
+}
+
+.preview__lights {
+  display: inline-flex;
+  gap: 5px;
+  flex: none;
+  padding-inline: 4px;
+}
+
+.preview__lights i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.preview__url {
+  flex: 0 1 220px;
+  min-width: 0;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  font-size: var(--fs-micro);
+  color: var(--ink-soft);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Viewport switch --- */
+.preview__devices {
+  display: inline-flex;
+  gap: 2px;
+  margin-inline: auto;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.preview__device {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  transition:
+    background-color 220ms var(--ease),
+    color 220ms var(--ease);
+}
+
+.preview__device:hover {
+  color: var(--ink);
+}
+
+.preview__device[aria-checked="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow:
+    0 1px 2px rgba(10, 10, 20, 0.14),
+    0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+/* The pixel width, so the switch states a fact rather than a vibe. */
+.preview__deviceW {
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.5;
+}
+
+.preview__out {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  font-size: var(--fs-micro);
+  color: var(--ink-soft);
+  transition:
+    color 200ms var(--ease),
+    background-color 200ms var(--ease);
+}
+
+.preview__out:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.preview__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--muted);
+  transition:
+    color 200ms var(--ease),
+    background-color 200ms var(--ease);
+}
+
+.preview__close:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+/* --- Stage --- */
+.preview__stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  /* A neutral surround so the framed site reads as a thing sitting on a desk
+     rather than as part of this page. */
+  background:
+    radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--ink) 5%, transparent), transparent 70%),
+    color-mix(in srgb, var(--ink) 8%, var(--surface));
+}
+
+/*
+ * The scaler is the logical device: literally `--w` pixels wide, with the site
+ * rendering at that width, and a transform shrinking the result to fit.
+ * Resizing the iframe instead would only ever be a narrow window — this keeps
+ * the site laying out at 1440 (or 390) and shows what that really looks like.
+ *
+ * `--fit` exists because a transform changes pixels but not layout: the scaler
+ * still occupies its full 1440×900, so without a wrapper sized to the *scaled*
+ * result it overflows the dialog and the centring has nothing real to centre.
+ */
+.preview__fit {
+  position: relative;
+  width: calc(var(--w) * var(--s) * 1px);
+  height: calc(var(--h) * var(--s) * 1px);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent),
+    0 24px 48px -24px rgba(10, 10, 20, 0.55);
+  /* No size transition, deliberately. Animating the frame would mean animating
+     the iframe's viewport width, which makes the site inside relayout on every
+     frame of the transition — expensive for it, and janky to watch. A viewport
+     change is instant anyway, the way rotating a device is. */
+}
+
+.preview__scaler {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--w) * 1px);
+  height: calc(var(--h) * 1px);
+  /* Top-left, so the scaled box lines up with the wrapper's origin. */
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+}
+
+.preview__frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.preview__status {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--hairline);
+  font-size: var(--fs-micro);
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+
+.preview__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex: none;
+  padding: 9px 14px;
+  border-top: 1px solid var(--hairline);
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}
+
+.preview__slow a {
+  color: var(--ink);
+  border-bottom: 1px solid currentColor;
+}
+
+@media (max-width: 760px) {
+  /* The viewport switch is the first thing to go: on a phone there is no room
+     to show a 1440px layout anyway, and the frame fills what there is. */
+  .preview__devices,
+  .preview__url {
+    display: none;
+  }
+
+  .preview__stage {
+    padding: 10px;
+  }
+
+  .preview__foot {
+    font-size: 10px;
+  }
 }
 
 /* ==========================================================================

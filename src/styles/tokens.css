@@ -50,6 +50,12 @@
   --gold: #e7bd45;
   --gold-bright: #ffeaa0;
 
+  /* iPad mockup. Two stops rather than one flat grey, so the bezel reads as a
+     moulded edge catching light rather than a black rectangle. */
+  --ipad-body-top: #34343b;
+  --ipad-body-bottom: #1e1e23;
+  --ipad-rim: rgba(255, 255, 255, 0.14);
+
   /* macOS folder. Back panel and tab are one tone, the front flap a lighter
      one — that two-tone split, not the blue, is what makes the shape read as a
      folder rather than a blue rectangle. */
@@ -145,6 +151,12 @@
   --gold-deep: #a8792a;
   --gold: #dcb244;
   --gold-bright: #f7e29b;
+
+  /* Lifted off near-black in dark mode: a #1e1e23 device on a #111116 card is
+     a silhouette, not a product shot. */
+  --ipad-body-top: #4a4a55;
+  --ipad-body-bottom: #2c2c34;
+  --ipad-rim: rgba(255, 255, 255, 0.2);
 
   /* Deeper and less luminous, the way Finder's folders sit on a dark desktop.
      The paper keeps its warmth but stops short of white — a pure white sheet on

@@ -81,6 +81,98 @@ export const endpoints = [
   { method: "DELETE", path: "/api/category/:id", note: "guarded" },
 ];
 
+/**
+ * Live projects — sites that are deployed and that a visitor can go and use.
+ *
+ * `shot` is a screenshot in public/shots, captured by `npm run shots`. Adding a
+ * project here is all it takes: the capture script reads this array, so there
+ * is no second list of URLs to keep in step.
+ *
+ * `group` decides which band a site appears in: "product" for things that are
+ * their own thing, "storefront" for shops running on the commerce platform.
+ * Three of those are here on purpose — the Commerce Platform card claims ten
+ * shops on one API and one checkout, and opening three visibly different ones
+ * is the difference between asserting that and showing it.
+ *
+ * ── EDIT ME ──────────────────────────────────────────────────────────────
+ * `blurb` and `tags` below describe what each site visibly does — they were
+ * written from the live pages, not from the code. Add the stack you actually
+ * built each one with; that is the part a visitor cannot see and the part an
+ * employer wants. Order is the order they appear on the page.
+ */
+export const liveSites = [
+  {
+    id: "site-discoverkuwait",
+    group: "product",
+    name: "Discover Kuwait",
+    domain: "discoverkuwait.org",
+    href: "https://discoverkuwait.org",
+    blurb:
+      "An interactive journey through Kuwait's six governorates: an explorable map, landmark histories, a quiz challenge and exploration points to collect. Arabic-first, with an English toggle and its own dark mode.",
+    tags: ["Interactive map", "Arabic + English", "Accounts"],
+    shot: "shots/discoverkuwait.jpg",
+  },
+  {
+    id: "site-auknotes",
+    group: "product",
+    name: "AUKNOTES",
+    domain: "auknotes.com",
+    href: "https://auknotes.com",
+    blurb:
+      "A study platform built by students for students: organised lecture notes, past exams and resources per course, a forum, and a tutor finder — free to use.",
+    tags: ["Courses", "Forum", "Accounts"],
+    shot: "shots/auknotes.jpg",
+  },
+  {
+    id: "site-webschema",
+    group: "product",
+    name: "WebSchema",
+    domain: "webschema.online",
+    href: "https://webschema.online",
+    blurb:
+      "The site for a web development studio — services, selected work, testimonials and a quote request, in Arabic, with a light and dark theme.",
+    tags: ["Studio site", "Arabic", "Light + dark"],
+    shot: "shots/webschema.jpg",
+  },
+
+  /* --- Shops on the commerce platform ---
+     Same API, same checkout, same deployment. What differs between them is
+     data: theme, catalogue, delivery rules, copy. */
+  {
+    id: "site-verso",
+    group: "storefront",
+    name: "VERSO",
+    domain: "storefront5.webschema.online",
+    href: "https://storefront5.webschema.online/",
+    blurb:
+      "An independent bookshop — fiction, poetry, history and ideas, chosen by booksellers who read for a living.",
+    tags: ["Bookshop", "Storefront 5"],
+    shot: "shots/verso.jpg",
+  },
+  {
+    id: "site-nova",
+    group: "storefront",
+    name: "NOVA",
+    domain: "storefront6.webschema.online",
+    href: "https://storefront6.webschema.online/",
+    blurb:
+      "A curated electronics house — audio, computing, imaging and play.",
+    tags: ["Electronics", "Storefront 6"],
+    shot: "shots/nova.jpg",
+  },
+  {
+    id: "site-axiom",
+    group: "storefront",
+    name: "AXIOM",
+    domain: "storefront9.webschema.online",
+    href: "https://storefront9.webschema.online/",
+    blurb:
+      "Considered essentials, built from honest materials and made to outlast the season.",
+    tags: ["Essentials", "Storefront 9"],
+    shot: "shots/axiom.jpg",
+  },
+];
+
 export const marketplaceCards = [
   { title: "Orders, search and fulfilment", tone: "violet" },
   { title: "Product catalogue with variants", tone: "cream" },
@@ -234,6 +326,34 @@ const about = [
 /* worth seeing — a screen, a table, a chart — not a full feature list.       */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * One row of live-project tiles.
+ *
+ * Built from `liveSites` rather than written out, so a project is added in one
+ * place. Three to a row on the 12-column grid; a fourth would wrap onto the
+ * next row and collide with whatever is placed there, so `row` is passed in per
+ * band rather than derived.
+ */
+const band = (group, row) =>
+  liveSites
+    .filter((site) => site.group === group)
+    .map((site, i) => ({
+      id: site.id,
+      kind: "site",
+      col: 1 + i * 4,
+      w: 4,
+      row,
+      /* Just tall enough for the device. With the name and description gone,
+         the mockup is the whole tile. */
+      h: 3,
+      /* `site` is what makes the tile open a live preview rather than a case
+         study — see Card.jsx and SitePreview.jsx. The name and blurb stay on
+         the card for the palette to search, though neither is rendered. */
+      site,
+      title: site.name,
+      text: site.blurb,
+    }));
+
 const work = [
   {
     id: "work-folder",
@@ -242,7 +362,7 @@ const work = [
     w: 3,
     row: 1,
     h: 2,
-    pills: ["Work", "3 builds", "2025–2026"],
+    pills: ["Work", "6 shipped", "2025–2026"],
   },
   {
     id: "work-intro",
@@ -478,6 +598,33 @@ const work = [
     outlined: true,
     caption: "A slice of the surface",
   },
+
+  /* --- Live, and visitable ---
+     Generated from `liveSites` rather than written out, so a project is added
+     in one place. Each tile is a link end to end; see Card.jsx. */
+  {
+    id: "work-live",
+    kind: "prose",
+    col: 1,
+    w: 12,
+    row: 11,
+    h: 1,
+    title: "Live, and running right here",
+    text: "Tap a screen to open it inside this page — at desktop, tablet or phone width.",
+  },
+  ...band("product", 12),
+
+  {
+    id: "work-shops",
+    kind: "prose",
+    col: 1,
+    w: 12,
+    row: 15,
+    h: 1,
+    title: "Three of the ten shops",
+    text: "Different catalogue, different theme, different delivery rules — one API and one checkout underneath all of them.",
+  },
+  ...band("storefront", 16),
 ];
 
 /* -------------------------------------------------------------------------- */
