@@ -280,7 +280,9 @@ export function DegreeBody({ image, title, school, text }) {
 export function ExperienceBody({ eyebrow, title, text, image, monogram, meta = [] }) {
   return (
     <div className="experience">
-      <span className="experience__mark" aria-hidden>
+      <span
+        className={`experience__mark${image ? " experience__mark--logo" : ""}`}
+        aria-hidden>
         {image ? (
           <img src={image} alt="" decoding="async" />
         ) : (

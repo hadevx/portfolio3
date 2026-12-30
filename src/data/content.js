@@ -401,9 +401,9 @@ const work = [
      is guessed. Add your job title and dates as two more `meta` rows:
        { label: "Role", value: "Software Developer" },
        { label: "Period", value: "2024 – 2025" },
-     The initials stand in for the company logo. To use the real one, put the
-     file in public/ and add `image`, the same way the degree card does:
-       image: `${import.meta.env.BASE_URL}beshara-logo.png`,                  */
+     Each card shows its company logo from public/ (`image`). Wide logos get
+     a wider white chip automatically. Remove `image` to fall back to the
+     `monogram` initials.                                                     */
   {
     id: "work-pai",
     kind: "experience",
@@ -416,6 +416,7 @@ const work = [
     eyebrow: "Experience · Current",
     title: "Public Authority for Industry",
     monogram: "PAI",
+    image: `${import.meta.env.BASE_URL}pai-logo.jpg`,
     text: "I work at the Public Authority for Industry, the Kuwaiti government body that develops and regulates the industrial sector — in its Electricity Laboratory, which tests electrical and electronic devices against Kuwaiti safety standards.",
     meta: [
       { label: "Department", value: "Electricity Laboratory" },
@@ -437,6 +438,7 @@ const work = [
     eyebrow: "Experience",
     title: "Beshara Group",
     monogram: "BG",
+    image: `${import.meta.env.BASE_URL}beshara.png`,
     text: "I worked at Beshara Group, a Kuwaiti IT services and consulting company that builds, integrates and maintains enterprise and e‑government systems for public- and private-sector clients.",
     meta: [
       { label: "Sector", value: "IT services & consulting" },
