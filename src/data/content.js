@@ -319,7 +319,7 @@ const about = [
 ];
 
 /* -------------------------------------------------------------------------- */
-/* Work — every project in one panel                                          */
+/* Work — where I have worked, then every project, in one panel               */
 /*                                                                            */
 /* One summary card per project rather than a tab each, so the whole body of  */
 /* work is readable in a single pass. The supporting cards are the artefacts  */
@@ -390,13 +390,47 @@ const work = [
     ],
   },
 
+  /* --- Experience ---
+     Where I have worked, ahead of what I have built: it is the first thing an
+     employer looks for on a Work page. A full-width row of its own, so it reads
+     as a line on a CV rather than as one more project tile.
+
+     ── EDIT ME ──
+     Only facts about the company are filled in below, so nothing on the page
+     is guessed. Add your job title and dates as two more `meta` rows:
+       { label: "Role", value: "Software Developer" },
+       { label: "Period", value: "2024 – 2025" },
+     The initials stand in for the company logo. To use the real one, put the
+     file in public/ and add `image`, the same way the degree card does:
+       image: `${import.meta.env.BASE_URL}beshara-logo.png`,                  */
+  {
+    id: "work-beshara",
+    kind: "experience",
+    col: 1,
+    w: 12,
+    row: 3,
+    h: 2,
+    bg: "var(--c-periwinkle)",
+    eyebrow: "Experience",
+    title: "Beshara Group",
+    monogram: "BG",
+    text: "I worked at Beshara Group, a Kuwaiti IT services and consulting company that builds, integrates and maintains enterprise and e‑government systems for public- and private-sector clients.",
+    meta: [
+      { label: "Sector", value: "IT services & consulting" },
+      { label: "Location", value: "Kuwait" },
+    ],
+    /* `href` makes the whole tile a link to the company; see Card.jsx. */
+    href: "https://ebeshara.com",
+    hrefLabel: "Beshara Group — visit the company's website (opens in a new tab)",
+  },
+
   /* --- Commerce platform --- */
   {
     id: "work-commerce",
     kind: "prose",
     col: 1,
     w: 5,
-    row: 3,
+    row: 5,
     h: 3,
     bg: "var(--c-vermilion)",
     onDark: true,
@@ -445,7 +479,7 @@ const work = [
     kind: "phone",
     col: 6,
     w: 3,
-    row: 3,
+    row: 5,
     h: 3,
     outlined: true,
     caption: "Storefront, mobile",
@@ -455,7 +489,7 @@ const work = [
     kind: "templates",
     col: 9,
     w: 4,
-    row: 3,
+    row: 5,
     h: 3,
     bg: "var(--c-lavender)",
     caption: "What the platform covers",
@@ -467,7 +501,7 @@ const work = [
     kind: "prose",
     col: 1,
     w: 4,
-    row: 6,
+    row: 8,
     h: 3,
     bg: "var(--c-forest)",
     onDark: true,
@@ -514,7 +548,7 @@ const work = [
     kind: "table",
     col: 5,
     w: 4,
-    row: 6,
+    row: 8,
     h: 3,
     outlined: true,
     caption: "Orders — sortable, selectable, bulk actions",
@@ -524,7 +558,7 @@ const work = [
     kind: "chart",
     col: 9,
     w: 4,
-    row: 6,
+    row: 8,
     h: 3,
     outlined: true,
     caption: "Revenue over time, dashboard home",
@@ -536,7 +570,7 @@ const work = [
     kind: "palette",
     col: 1,
     w: 3,
-    row: 9,
+    row: 11,
     h: 2,
     outlined: true,
     caption: "Design tokens — click a swatch to copy",
@@ -546,7 +580,7 @@ const work = [
     kind: "prose",
     col: 4,
     w: 4,
-    row: 9,
+    row: 11,
     h: 2,
     bg: "var(--c-navy)",
     onDark: true,
@@ -593,7 +627,7 @@ const work = [
     kind: "endpoints",
     col: 8,
     w: 5,
-    row: 9,
+    row: 11,
     h: 2,
     outlined: true,
     caption: "A slice of the surface",
@@ -607,24 +641,24 @@ const work = [
     kind: "prose",
     col: 1,
     w: 12,
-    row: 11,
+    row: 13,
     h: 1,
     title: "Live, and running right here",
     text: "Tap a screen to open it inside this page — at desktop, tablet or phone width.",
   },
-  ...band("product", 12),
+  ...band("product", 14),
 
   {
     id: "work-shops",
     kind: "prose",
     col: 1,
     w: 12,
-    row: 15,
+    row: 17,
     h: 1,
     title: "Three of the ten shops",
     text: "Different catalogue, different theme, different delivery rules — one API and one checkout underneath all of them.",
   },
-  ...band("storefront", 16),
+  ...band("storefront", 18),
 ];
 
 /* -------------------------------------------------------------------------- */

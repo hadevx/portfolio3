@@ -268,6 +268,46 @@ export function DegreeBody({ image, title, school, text }) {
   );
 }
 
+/**
+ * A place I have worked, set like a line on a CV: the company's mark, who they
+ * are, and the particulars down the side.
+ *
+ * The mark sits in the same white chip the degree card gives the AUK logo, so
+ * an official logo (`image`) can replace the initials (`monogram`) without the
+ * layout noticing. Either way it is decorative — the heading beside it already
+ * names the company, and a screen reader should not hear it twice.
+ */
+export function ExperienceBody({ eyebrow, title, text, image, monogram, meta = [] }) {
+  return (
+    <div className="experience">
+      <span className="experience__mark" aria-hidden>
+        {image ? (
+          <img src={image} alt="" decoding="async" />
+        ) : (
+          <span className="experience__initials">{monogram}</span>
+        )}
+      </span>
+
+      <div className="experience__copy">
+        {eyebrow && <p className="experience__eyebrow">{eyebrow}</p>}
+        <h3 className="experience__title">{title}</h3>
+        {text && <p className="card__text experience__text">{text}</p>}
+      </div>
+
+      {meta.length > 0 && (
+        <dl className="experience__meta">
+          {meta.map((m, i) => (
+            <div key={m.label} style={{ "--i": i }}>
+              <dt>{m.label}</dt>
+              <dd>{m.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  );
+}
+
 /** Swatches copy their hex on click. */
 export function PaletteBody({ copied, onCopy }) {
   return (

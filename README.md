@@ -156,6 +156,20 @@ Two details worth keeping:
   cached while the pointer stays on a card, so tracking across one costs no
   layout at all.
 
+## Experience
+
+The Work panel opens with where I have worked, before what I have built — it is
+the first thing an employer looks for. Each employer is one `experience` card:
+a full-width row set like a line on a CV, with the company's mark, a sentence
+about the company, and the particulars (`meta`) down the right-hand side. On a
+phone the three columns stack and the particulars move under a hairline.
+
+The mark is a white chip holding the company's initials (`monogram`). To use an
+official logo instead, drop the file in `public/` and set `image` on the card —
+the chip is the same frame the degree card gives the AUK logo, so the layout
+does not change. Add your job title and dates as two more `meta` rows; the
+card's `EDIT ME` note in `content.js` shows the shape.
+
 ## Live projects
 
 Deployed sites get their own card kind: an iPad, and nothing else. No name, no

@@ -681,6 +681,170 @@
   color: rgba(255, 255, 255, 0.72);
 }
 
+/* --- Experience -----------------------------------------------------------
+   A place I have worked: the company's mark, who they are, and the
+   particulars down the right-hand side — a line on a CV rather than a project
+   tile. The mark is a white chip, the same frame the degree card gives the AUK
+   logo, so it reads the same in both themes and an official logo can drop
+   straight into it.                                                         */
+.card--experience .card__body {
+  justify-content: center;
+}
+
+.experience {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 3vw, 34px);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* Keep the particulars clear of the corner link glyph. */
+.card--linked .experience {
+  padding-right: 28px;
+}
+
+.experience__mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: clamp(76px, 8vw, 104px);
+  aspect-ratio: 1;
+  border-radius: 22%;
+  overflow: hidden;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(20, 20, 30, 0.07),
+    0 12px 26px -16px rgba(20, 20, 30, 0.6);
+  transition: transform 320ms var(--ease);
+}
+
+.card--experience:hover .experience__mark {
+  transform: translateY(-2px) rotate(-3deg);
+}
+
+.experience__mark img {
+  width: 100%;
+  height: 100%;
+  padding: 12%;
+  object-fit: contain;
+}
+
+/* Fixed navy, not a theme token: the chip stays white in both themes. */
+.experience__initials {
+  font-size: clamp(1.6rem, 1rem + 1.4vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  color: var(--c-navy);
+}
+
+.experience__copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 62ch;
+}
+
+.experience__eyebrow {
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.experience__title {
+  margin-top: 6px;
+  font-size: clamp(1.4rem, 1rem + 1.4vw, 2.05rem);
+  font-weight: 800;
+  letter-spacing: -0.032em;
+  line-height: 1.06;
+}
+
+.experience__text {
+  margin-top: 9px;
+  font-size: var(--fs-body-lg);
+}
+
+/* The particulars, divided from the copy by a hairline. */
+.experience__meta {
+  flex: none;
+  display: grid;
+  align-content: center;
+  gap: 14px;
+  align-self: stretch;
+  min-width: 190px;
+  padding-left: clamp(18px, 3vw, 34px);
+  border-left: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.experience__meta dt {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+}
+
+.experience__meta dd {
+  margin: 4px 0 0;
+  font-size: var(--fs-body-lg);
+  font-weight: 600;
+}
+
+/*
+ * The initials and the particulars settle in once the card is revealed.
+ * Keyframes with `both` rather than a hidden resting state: printing mounts
+ * every panel without ever revealing it, and a resting `opacity: 0` would
+ * print the company's details as blank space.
+ */
+.reveal--in .experience__initials {
+  animation: experience-rise 700ms var(--ease) 140ms both;
+}
+
+.reveal--in .experience__meta > div {
+  animation: experience-rise 560ms var(--ease) both;
+  animation-delay: calc(260ms + var(--i, 0) * 90ms);
+}
+
+@keyframes experience-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Under 720px the three columns stop fitting side by side: stack them, and
+   turn the hairline from a divider beside the copy into one beneath it. */
+@media (max-width: 720px) {
+  .experience {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .card--linked .experience {
+    padding-right: 0;
+  }
+
+  .experience__mark {
+    width: 64px;
+  }
+
+  .card--linked .experience__title {
+    padding-right: 30px;
+  }
+
+  .experience__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    min-width: 0;
+    padding: 14px 0 0;
+    border-left: 0;
+    border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  }
+}
+
 /* --- Palette -------------------------------------------------------------- */
 .palette {
   display: grid;

@@ -24,6 +24,7 @@ const KIND_TERMS = {
   phone: "mobile responsive storefront ui screen",
   templates: "features catalogue coupons delivery customers",
   code: "code snippet source",
+  experience: "experience employment job work history career employer company",
   degree: "degree university graduation education auk class of 2025 ceremony",
   site: "live site deployed website url visit launched production",
   award: "award prize best graduation project first in class honour",

@@ -11,6 +11,7 @@ import {
   CtaBody,
   DegreeBody,
   EndpointsBody,
+  ExperienceBody,
   FolderBody,
   LockupBody,
   LoyacBody,
@@ -47,6 +48,7 @@ const FULL_WIDTH_ON_PHONE = new Set([
   "themes",
   "loyac",
   "degree",
+  "experience",
   "award",
   "site",
 ]);
@@ -241,6 +243,17 @@ function renderBody(card, { copied, onCopy, shown }) {
           title={card.title}
           school={card.school}
           text={card.text}
+        />
+      );
+    case "experience":
+      return (
+        <ExperienceBody
+          eyebrow={card.eyebrow}
+          title={card.title}
+          text={card.text}
+          image={card.image}
+          monogram={card.monogram}
+          meta={card.meta}
         />
       );
     case "palette":
