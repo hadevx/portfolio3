@@ -392,10 +392,11 @@ const work = [
 
   /* --- Experience ---
      Where I have worked, ahead of what I have built: it is the first thing an
-     employer looks for on a Work page. A full-width row of its own, so it reads
-     as a line on a CV rather than as one more project tile.
+     employer looks for on a Work page. One full-width row per employer, so each
+     reads as a line on a CV rather than as one more project tile — newest
+     first, the way a CV is read.
 
-     ── EDIT ME ──
+     ── EDIT ME ── (applies to both cards)
      Only facts about the company are filled in below, so nothing on the page
      is guessed. Add your job title and dates as two more `meta` rows:
        { label: "Role", value: "Software Developer" },
@@ -404,11 +405,33 @@ const work = [
      file in public/ and add `image`, the same way the degree card does:
        image: `${import.meta.env.BASE_URL}beshara-logo.png`,                  */
   {
-    id: "work-beshara",
+    id: "work-pai",
     kind: "experience",
     col: 1,
     w: 12,
     row: 3,
+    h: 2,
+    bg: "var(--c-navy)",
+    onDark: true,
+    eyebrow: "Experience · Current",
+    title: "Public Authority for Industry",
+    monogram: "PAI",
+    text: "I work at the Public Authority for Industry, the Kuwaiti government body that develops and regulates the industrial sector — in its Electricity Laboratory, which tests electrical and electronic devices against Kuwaiti safety standards.",
+    meta: [
+      { label: "Department", value: "Electricity Laboratory" },
+      { label: "Sector", value: "Government · Industry" },
+      { label: "Location", value: "Kuwait" },
+    ],
+    href: "https://www.pai.gov.kw/en/web/guest/about-pai",
+    hrefLabel:
+      "Public Authority for Industry — visit the authority's website (opens in a new tab)",
+  },
+  {
+    id: "work-beshara",
+    kind: "experience",
+    col: 1,
+    w: 12,
+    row: 5,
     h: 2,
     bg: "var(--c-periwinkle)",
     eyebrow: "Experience",
@@ -430,7 +453,7 @@ const work = [
     kind: "prose",
     col: 1,
     w: 5,
-    row: 5,
+    row: 7,
     h: 3,
     bg: "var(--c-vermilion)",
     onDark: true,
@@ -479,7 +502,7 @@ const work = [
     kind: "phone",
     col: 6,
     w: 3,
-    row: 5,
+    row: 7,
     h: 3,
     outlined: true,
     caption: "Storefront, mobile",
@@ -489,7 +512,7 @@ const work = [
     kind: "templates",
     col: 9,
     w: 4,
-    row: 5,
+    row: 7,
     h: 3,
     bg: "var(--c-lavender)",
     caption: "What the platform covers",
@@ -501,7 +524,7 @@ const work = [
     kind: "prose",
     col: 1,
     w: 4,
-    row: 8,
+    row: 10,
     h: 3,
     bg: "var(--c-forest)",
     onDark: true,
@@ -548,7 +571,7 @@ const work = [
     kind: "table",
     col: 5,
     w: 4,
-    row: 8,
+    row: 10,
     h: 3,
     outlined: true,
     caption: "Orders — sortable, selectable, bulk actions",
@@ -558,7 +581,7 @@ const work = [
     kind: "chart",
     col: 9,
     w: 4,
-    row: 8,
+    row: 10,
     h: 3,
     outlined: true,
     caption: "Revenue over time, dashboard home",
@@ -570,7 +593,7 @@ const work = [
     kind: "palette",
     col: 1,
     w: 3,
-    row: 11,
+    row: 13,
     h: 2,
     outlined: true,
     caption: "Design tokens — click a swatch to copy",
@@ -580,7 +603,7 @@ const work = [
     kind: "prose",
     col: 4,
     w: 4,
-    row: 11,
+    row: 13,
     h: 2,
     bg: "var(--c-navy)",
     onDark: true,
@@ -627,7 +650,7 @@ const work = [
     kind: "endpoints",
     col: 8,
     w: 5,
-    row: 11,
+    row: 13,
     h: 2,
     outlined: true,
     caption: "A slice of the surface",
@@ -641,24 +664,24 @@ const work = [
     kind: "prose",
     col: 1,
     w: 12,
-    row: 13,
+    row: 15,
     h: 1,
     title: "Live, and running right here",
     text: "Tap a screen to open it inside this page — at desktop, tablet or phone width.",
   },
-  ...band("product", 14),
+  ...band("product", 16),
 
   {
     id: "work-shops",
     kind: "prose",
     col: 1,
     w: 12,
-    row: 17,
+    row: 19,
     h: 1,
     title: "Three of the ten shops",
     text: "Different catalogue, different theme, different delivery rules — one API and one checkout underneath all of them.",
   },
-  ...band("storefront", 18),
+  ...band("storefront", 20),
 ];
 
 /* -------------------------------------------------------------------------- */

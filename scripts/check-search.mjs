@@ -92,6 +92,7 @@ finds("admin dash", "card:work-admin");
 finds("jwt", "card:work-api");
 finds("scholarship", "card:ach-loyac");
 finds("beshara", "card:work-beshara");
+finds("public authority", "card:work-pai");
 finds("toolbox", "section:toolbox");
 finds("orders table", "card:work-table");
 // "Mongoose" is a chip on the Back end card and only prose on the API card, so

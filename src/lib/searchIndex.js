@@ -82,6 +82,12 @@ export function buildIndex() {
       // A live project carries its domain and feature tags; both are things a
       // visitor might type.
       const site = card.site ? [card.site.domain, ...(card.site.tags ?? [])] : [];
+      // An employer carries its initials and its particulars (department,
+      // sector) — "PAI" or "electricity lab" should find the card even though
+      // the body text is clipped before it gets that far.
+      const employer = card.kind === "experience"
+        ? [card.monogram, ...(card.meta ?? []).map((m) => m.value)].filter(Boolean)
+        : [];
 
       entries.push({
         id: `card:${card.id}`,
@@ -92,7 +98,7 @@ export function buildIndex() {
         title: labelFor(card),
         subtitle: card.caption && card.caption !== card.title ? card.caption : tabLabel,
         body: clip(card.text || card.detail?.summary || chips.join(" · "), 120),
-        keywords: [KIND_TERMS[card.kind] ?? card.kind, ...chips, ...site].join(" "),
+        keywords: [KIND_TERMS[card.kind] ?? card.kind, ...chips, ...site, ...employer].join(" "),
         // A card with a written case study is a better destination than one
         // that only has a caption.
         boost: card.detail ? 12 : 0,

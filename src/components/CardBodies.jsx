@@ -284,7 +284,12 @@ export function ExperienceBody({ eyebrow, title, text, image, monogram, meta = [
         {image ? (
           <img src={image} alt="" decoding="async" />
         ) : (
-          <span className="experience__initials">{monogram}</span>
+          <span
+            className={`experience__initials${
+              monogram?.length > 2 ? " experience__initials--long" : ""
+            }`}>
+            {monogram}
+          </span>
         )}
       </span>
 
